@@ -4,7 +4,7 @@
         <title>morvra lists</title>
         <link>https://morvra.github.io/</link>
         <description>morvraが何でも書く場所</description>
-        <lastBuildDate>Sun, 29 Nov 2026 04:58:01 GMT</lastBuildDate>
+        <lastBuildDate>Sun, 29 Nov 2026 18:33:31 GMT</lastBuildDate>
         <language>ja-jp</language>
         <item>
           <title>2026年11月25日のニュース</title>
@@ -1312,6 +1312,15 @@
           <guid isPermaLink="true">https://morvra.github.io/articles/449e2fca-f705-20ab-0f82-17139c8b0983.html</guid>
         </item>
         <item>
+          <title>見返したくなるドックをつくる</title>
+          <link>https://morvra.github.io/articles/5843ab44-d7be-4441-985e-07eb4862e1ec.html</link>
+          <description><![CDATA[<p>MetaのパーソナルAI、Museを使い始めて自作ツールのアップデートにハマっている。</p><p>そのうちの1つ、メモツールの<a href="/concepts/d-poic.html">d-PoIC</a>の更新をしながら、ツールの根底である<a href="/concepts/poic.html">PoIC</a>についても考えたり相談にのってもらっていた。</p><p>「PoICという技法の核は何か」みたいなテーマから、カードを繰る(くる)こと、ドック<sup class="footnote-ref" id="fnref-1"><a href="#fn-1" title="カードを並べる箱">1</a></sup>を走査することで思わぬ発見や再生産を行うきっかけになる、という話題になって、自分のドックをあまり見返せてないぞ、と気づいた。</p><p>私は「PoICにおいてカードを書くハードルはなるべく低くして、多くのメモをためるのが良い。その中で面白い発見があったらいいなぁ」くらいに考えていたんだけど、「見返したくなるようなドックをつくる」のが大事なのでは？と思ったのよね。</p><h2>見返したくなるドックのデザインとは？</h2><p>これを考えてみたい。</p><ul><li>UI（見た目や配置）を自分好みにする<ul><li>頻繁に触りたくなるツールにする</li></ul></li><li>再会できる仕組みを作る<ul><li>ランダム表示</li><li>リンクやタグ</li><li>1年前振り返り</li></ul></li><li>カードに何が書かれているか<ul><li>ドックにあるカードを眺めたときに面白くてまた読みたくなるかどうか</li><li>日付タイトルのカードばかりが並んでいるドックでは積極的に見返したくならない、的な</li></ul></li></ul><p>これまで自分は上2つに気を取られてそこに書かれる内容については深く考えてこなかった。</p><p>ツールの見た目や機能、連携について考えるのは楽しいし色々思いつくんだけど、それより何を書いていくのか・何が書かれている場所にするかの方がずっと重要。</p><p>これに今更気づいた。</p><p>もちろん無駄にハードルを上げてメモが書けなくなるようでは本末転倒なんだけど、「カード一覧を目にした時、見返したくなるドックにする」という意識はもっておきたい。</p><div class="footnotes"><hr><ol>
+<li id="fn-1">カードを並べる箱 <a href="#fnref-1" class="footnote-back">↩</a></li>
+</ol></div>]]></description>
+          <pubDate>Sun, 29 Nov 2026 00:00:00 GMT</pubDate>
+          <guid isPermaLink="true">https://morvra.github.io/articles/5843ab44-d7be-4441-985e-07eb4862e1ec.html</guid>
+        </item>
+        <item>
           <title>このサイトの元データをDynalistからWorkflowyに移動した</title>
           <link>https://morvra.github.io/articles/ef97353a-5ca5-0ff4-ab6a-a6eeced6d423.html</link>
           <description><![CDATA[<p>このサイトの記事やPieceはすべてDynalistで書いて、それを自動でHTMLおよびJSONに変換してGithubにPushして公開してた。それは元々Workflowyでやりたかったのを、公開APIが無くて諦めてDynalistを使うことにした、という経緯がある。</p><p>普段使いのアウトライナーとしてはWorkflowyが好みだったのにも関わらず、その理由だけでDynalistを使ってた。</p><p>しかしDynalistのアップデートが数年無く、一方Workflowyのアップデートは頻繁で機能差は広がり続けていたこともあり、乗り換えたい欲は高まっていたけどなかなか踏ん切りがつかずにいた。</p><p>そんな中、WorkflowyのAPI（公開自体は少し前からされていた）が Export All  Nodes に対応したことで、Workflowyで直接記事の執筆ができるようになった。ガチ神アプデ！！</p><ul><li><a href="https://beta.workflowy.com/api-reference/#nodes-export">API Reference | Workflowy</a></li></ul><p>Workflowy独自の仕様（マークダウンが勝手に変換される等）もあり引越し作業に苦戦したものの、ひとまず完成！すべての記事が一括で変換されたので、不具合等もあるかもしれないけど今んとこ大丈夫そう。</p><p>これでWorkflowy上の特定のタグを付けた文章が自動でJSONに変換されてGithubにPushされるようになった。</p><p>念願のWorkflowyと個人サイトを自動で結びつける環境が整ったぞー！</p>]]></description>
@@ -1517,15 +1526,6 @@
           <description><![CDATA[<p>サイト内検索は前から実装したかったんだけど、コンテンツ少ないし、どんな形式がいいか決めかねてて保留にしていた。</p><p>今日たまたまDave WinerさんのScripting Newsを検索するためのサイト <a href="https://daytona.scripting.com/" target="_blank">DAYTONA 2</a> を見つけて、こんな感じがいいなと思ってGeminiとともに作ったのがこちら。</p><ul><li><a href="https://morvra.github.io/search" target="_blank">検索 - morvra lists</a></li></ul><p>入力フォームで検索したらワードの含まれた記事が一覧できて、記事内の該当部分が抜粋されハイライトになる仕様。</p><p>DynalistとかWorkflowyの検索に近い感触で気に入ってる。</p>]]></description>
           <pubDate>Tue, 26 Aug 2025 00:00:00 GMT</pubDate>
           <guid isPermaLink="true">https://morvra.github.io/articles/155f3986-4f8b-70ca-e046-2316c49adaf1.html</guid>
-        </item>
-        <item>
-          <title>見返したくなるドックをつくる</title>
-          <link>https://morvra.github.io/articles/5843ab44-d7be-4441-985e-07eb4862e1ec.html</link>
-          <description><![CDATA[<p>MetaのパーソナルAI、Museを使い始めて自作ツールのアップデートにハマっている。</p><p>そのうちの1つ、メモツールの<a href="/concepts/d-poic.html">d-PoIC</a>の更新をしながら、ツールの根底である<a href="/concepts/poic.html">PoIC</a>についても考えたり相談にのってもらっていた。</p><p>「PoICという技法の核は何か」みたいなテーマから、カードを繰る(くる)こと、ドック<sup class="footnote-ref" id="fnref-1"><a href="#fn-1" title="カードを並べる箱">1</a></sup>を走査することで思わぬ発見や再生産を行うきっかけになる、という話題になって、自分のドックをあまり見返せてないぞ、と気づいた。</p><p>私は「PoICにおいてカードを書くハードルはなるべく低くして、多くのメモをためるのが良い。その中で面白い発見があったらいいなぁ」くらいに考えていたんだけど、「見返したくなるようなドックをつくる」のが大事なのでは？と思ったのよね。</p><h2>見返したくなるドックのデザインとは？</h2><p>これを考えてみたい。</p><ul><li>UI（見た目や配置）を自分好みにする<ul><li>頻繁に触りたくなるツールにする</li></ul></li><li>再開できる仕組みを作る<ul><li>ランダム表示</li><li>リンクやタグ</li><li>1年前振り返り</li></ul></li><li>カードに何が書かれているか<ul><li>ドックにあるカードを眺めたときに面白くてまた読みたくなるかどうか</li><li>日付タイトルのカードばかりが並んでいるドックでは積極的に見返したくならない、的な</li></ul></li></ul><p>これまで自分は上2つに気を取られてそこに書かれる内容については深く考えてこなかった。</p><p>ツールの見た目や機能、連携について考えるのは楽しいし色々思いつくんだけど、それより何を書いていくのか・何が書かれている場所にするかの方がずっと重要。</p><p>これに今更気づいた。</p><p>もちろん無駄にハードルを上げてメモが書けなくなるようでは本末転倒なんだけど、「カード一覧を目にした時、見返したくなるドックにする」という意識はもっておきたい。</p><div class="footnotes"><hr><ol>
-<li id="fn-1">カードを並べる箱 <a href="#fnref-1" class="footnote-back">↩</a></li>
-</ol></div>]]></description>
-          <pubDate>Sun, 29 Nov 2026 00:00:00 GMT</pubDate>
-          <guid isPermaLink="true">https://morvra.github.io/articles/5843ab44-d7be-4441-985e-07eb4862e1ec.html</guid>
         </item>
         <item>
           <title>【シャドバWB】スペルウィッチにおいてメルヴィとペネロピーどっちが優れているのか考</title>
