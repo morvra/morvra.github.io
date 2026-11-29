@@ -1092,6 +1092,66 @@ function renderRelatedPagesHtml(pages) {
     return `<ul>\n${items}\n</ul>`;
 }
 
+// 名前が空かどうか (HTMLタグ・&nbsp;・ゼロ幅文字・空白だけなら空とみなす)
+function isBlankNodeName(name) {
+    return (name || '')
+        .replace(/<[^>]*>/g, '')
+        .replace(/&nbsp;/g, ' ')
+        .replace(/[\s\u200B-\u200D\uFEFF]/g, '') === '';
+}
+
+/**
+ * Workflowy のバックリンク欄をノード一覧から取り除く。
+ *
+ * 書き出しデータでは、あるノードのバックリンクは「名前もnoteも空の子ノード」の下に、
+ * そのノードへのリンクを含む項目として入っている。これらは本文でも記事でもないので、
+ * 欄ごと (配下の全ノードを含めて) 取り除く。
+ *   - 「本文が空」ではなく「構造」で判定するため、本文の無いPieceが誤って除外されることはない
+ *   - 空ノードであっても、子がどれも親ノードへのリンクを含まなければバックリンク欄とはみなさない
+ *     (空行で区切っただけのグループなどを誤って消さない)
+ *
+ * @returns {Array} バックリンク欄を除いたノード一覧
+ */
+function removeBacklinkSections(nodes) {
+    const byId = new Map();
+    const childrenByParent = new Map();
+    nodes.forEach(n => {
+        byId.set(n.id, n);
+        if (!childrenByParent.has(n.parent_id)) childrenByParent.set(n.parent_id, []);
+        childrenByParent.get(n.parent_id).push(n);
+    });
+
+    const linksTo = (node, shortId) =>
+        (node.name || '').includes(`#/${shortId}`) || (node.note || '').includes(`#/${shortId}`);
+
+    const removed = new Set();
+    let sections = 0;
+
+    nodes.forEach(node => {
+        if (!isBlankNodeName(node.name) || !isBlankNodeName(node.note)) return;
+        const parent = byId.get(node.parent_id);
+        const children = childrenByParent.get(node.id) || [];
+        if (!parent || children.length === 0) return;
+
+        const parentShortId = parent.id.replace(/-/g, '').slice(-12);
+        if (!children.some(child => linksTo(child, parentShortId))) return;
+
+        // バックリンク欄とその配下のノードをすべて除外対象にする
+        sections++;
+        const stack = [node];
+        while (stack.length > 0) {
+            const cur = stack.pop();
+            removed.add(cur);
+            (childrenByParent.get(cur.id) || []).forEach(c => stack.push(c));
+        }
+    });
+
+    if (removed.size > 0) {
+        console.log(`Excluded ${removed.size} node(s) in ${sections} Workflowy backlinks section(s).`);
+    }
+    return nodes.filter(n => !removed.has(n));
+}
+
 /**
  * 概念ページの本文HTMLを作る。Article/Pieceと同じ変換処理を通す。
  * (slug を書いた概念ノード自身のnoteは getBody の対象外なので本文には出ない)
@@ -1220,6 +1280,13 @@ async function main() {
             throw new Error(`HTTP error! status: ${response.status}`);
         }
         const data = await response.json();
+
+        // Workflowy のバックリンク欄 (と配下の項目) を、記事・Piece・概念の判定や本文から取り除く
+        try {
+            data.nodes = removeBacklinkSections(data.nodes);
+        } catch (e) {
+            console.warn('Warning: failed to exclude backlink sections.', e);
+        }
 
         // Short ID (URL末尾) と Full UUID の対応マップを作成
         const shortIdToUuidMap = {};
