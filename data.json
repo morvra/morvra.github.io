@@ -1896,7 +1896,7 @@
 		{
 			"slug": "d-poic",
 			"title": "d-PoIC",
-			"body": "<p>自作のメモツール。デジタル上で知的生産の手法である<a href=\"/concepts/poic.html\">PoIC</a>（Pile if Index Cards）をやってみたくて作った。主にGoogle AI Studio製。</p>"
+			"body": "<ul><li><a href=\"https://morvra.github.io/poic/\">d-PoIC</a></li></ul><p>自作のメモツール。デジタル上で知的生産の手法である<a href=\"/concepts/poic.html\">PoIC</a>（Pile if Index Cards）をやってみたくて作った。主にGoogle AI Studio製。</p>"
 		},
 		{
 			"slug": "digital-garden",
