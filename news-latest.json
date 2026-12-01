@@ -1,13 +1,35 @@
 {
-	"date": "2026-11-25",
+	"date": "2026-12-01",
 	"news": [
 		{
-			"id": "9e884c2c-bd01-4e5a-8cd5-da6e01a88698",
-			"title": "【ノンストップ！】KOC3位ヤッホイ、楽屋でもネタのように永遠に喋り続けるドッキリ！1分間止まらずに20回喋り続けろチャレンジのはずが余裕の達成！？ - YouTube",
-			"url": "https://www.youtube.com/watch?v=kyXBLN-QyZs",
-			"date": "2026-11-25",
-			"tags": [],
-			"comment": "<div class=\"news-comment\"><p>凄すぎるｗ</p></div>"
+			"id": "6371925c-9b94-4bbb-adb2-4b1189638335",
+			"title": "【公式】Pokémon Special Music Video「エバーグリーン」| Official髭男dism - YouTube",
+			"url": "https://www.youtube.com/watch?v=wGbzuPMRGGU",
+			"date": "2026-12-01",
+			"tags": [
+				"音楽"
+			],
+			"comment": "<div class=\"news-comment\"><p>✌</p></div>"
+		},
+		{
+			"id": "ffff3b0e-8467-47f8-b7aa-4bdad33eeed3",
+			"title": "Museの異常な愛情 または私は如何にして心配するのを止めてAIに管理されるようになったか - 脳髄にアイスピック",
+			"url": "https://lobotomy.hatenadiary.org/entry/2026/12/01/083549",
+			"date": "2026-12-01",
+			"tags": [
+				"ai"
+			],
+			"comment": "<div class=\"news-comment\"><p>共感しつつ(???)笑った。アバターがあることで依存性高まってそう。</p></div>"
+		},
+		{
+			"id": "5a9d726a-7d00-4aca-bd5e-c77942ce074f",
+			"title": "AIにキャラクター性は必要か | milktya.net",
+			"url": "https://milktya.net/blog/261101_ais-persona/",
+			"date": "2026-12-01",
+			"tags": [
+				"ai"
+			],
+			"comment": "<div class=\"news-comment\"><p>これについてMuseと話したらいつの間にか加速主義の解説をしてもらっていた。</p></div>"
 		}
 	]
 }
