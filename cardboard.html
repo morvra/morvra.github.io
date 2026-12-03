@@ -79,6 +79,13 @@
             flex-shrink: 0;
             pointer-events: none;
         }
+        /* 本文のないカードはタイトルだけの小さいカードにする */
+        .card.title-only .card-title {
+            font-weight: normal;
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
 
         .card.editing .card-title,
         .card.editing .card-body {
@@ -1080,6 +1087,11 @@
         
         // カードの本文を編集する場合、現在の高さを保存
         if (!isGroup && el.classList.contains('card-body')) {
+            // タイトルのみのカードで本文が隠れている場合は、出してから編集する
+            if (el.style.display === 'none') {
+                el.style.display = '';
+                card.classList.remove('title-only');
+            }
             const cardId = card.id;
             const node = state.nodes.find(n => n.id === cardId);
             if (node) {
@@ -1097,6 +1109,16 @@
         el.contentEditable = "true";
         el.focus();
         // 全選択はしない（カーソルは自然にクリック位置に来る）
+    }
+
+    // 本文のないカードは本文エリアを隠して小さく表示する（リサイズで高さが付いたら出す）
+    function applyCardBodyVisibility(el, node) {
+        const bodyEl = el.querySelector('.card-body');
+        if (!bodyEl) return;
+        const hasBody = !!(node.body || '').trim();
+        const expanded = !!node.height;
+        bodyEl.style.display = (hasBody || expanded) ? '' : 'none';
+        el.classList.toggle('title-only', !hasBody && !expanded);
     }
 
     function endEdit(el) {
@@ -1131,6 +1153,7 @@
                     delete card.dataset.preEditHeight;
                 }
             }
+            applyCardBodyVisibility(card, node);
             saveState();
             // 新規カードでタイトル・本文とも空のまま編集が終わったら、作成自体をキャンセルする
             if (node.isNew) {
@@ -1231,7 +1254,7 @@
             if (!el.classList.contains('editing')) {
                 const rect = el.getBoundingClientRect();
                 let targetEl;
-                if ((e.clientY - rect.top) < 30) {
+                if ((e.clientY - rect.top) < 30 || bodyEl.style.display === 'none') {
                     targetEl = titleEl;
                 } else {
                     targetEl = bodyEl;
@@ -1314,6 +1337,7 @@
         };
 
         board.appendChild(el);
+        applyCardBodyVisibility(el, node);
         
         // すべてのカードでoverflowチェック
         setTimeout(() => {
@@ -1469,6 +1493,8 @@
                 } else {
                     resizingElement.classList.remove('has-overflow');
                 }
+                // タイトルのみのカードは、リサイズで高さが付けば本文エリアを出す
+                applyCardBodyVisibility(resizingElement, resizingNode);
             }
         }
         // ドラッグ・リサイズ中は接続線を追随させる
@@ -2581,7 +2607,9 @@
             showToast('すでにボードにあります');
             return null;
         }
-        return createCard(x, y, { title: pc.title, body: pc.body, type: pc.type, stacks: [...pc.stacks], sourceId: pc.sourceId });
+        // 内部リンク記法 [[...]] は素のテキストにして取り込む
+        const plainBody = (pc.body || '').replace(/\[\[([^\]]+)\]\]/g, '$1');
+        return createCard(x, y, { title: pc.title, body: plainBody, type: pc.type, stacks: [...pc.stacks], sourceId: pc.sourceId });
     }
 
     function addSelectedPoicCards() {
