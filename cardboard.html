@@ -410,16 +410,111 @@
             white-space: nowrap;
             margin-top: 2px;
         }
+
+        /* 自由テキスト */
+        .free-text {
+            position: absolute;
+            font-size: calc(var(--fs-body, 0.75rem) * 1.15);
+            font-weight: 600;
+            color: #1e293b;
+            padding: 4px 8px;
+            white-space: pre-wrap;
+            word-break: break-all;
+            cursor: move;
+            user-select: none;
+            border: 1px solid transparent;
+            border-radius: 6px;
+            min-width: 30px;
+            transform: translateZ(0);
+        }
+        .free-text:hover {
+            border-color: #cbd5e1;
+            background: rgba(255, 255, 255, 0.6);
+        }
+        .free-text.editing {
+            cursor: text;
+            border-color: #3b82f6;
+            background: #fff;
+        }
+        .free-text .text-content {
+            outline: none;
+        }
+        .free-text .delete-btn {
+            top: -9px;
+            right: -9px;
+        }
+        .free-text:hover .delete-btn {
+            opacity: 1;
+        }
+        /* 一覧から移動したときのハイライト */
+        .card.flash, .group.flash, .free-text.flash {
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.55) !important;
+        }
+
+        /* ボード内一覧パネル */
+        #board-panel {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 320px;
+            max-width: 90vw;
+            height: 100vh;
+            background: #fff;
+            border-right: 1px solid #e2e8f0;
+            box-shadow: 4px 0 24px rgb(0 0 0 / 0.08);
+            z-index: 10001;
+            display: none;
+            flex-direction: column;
+        }
+        #board-panel.open {
+            display: flex;
+        }
+        .board-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-bottom: 1px solid #f1f5f9;
+            cursor: pointer;
+        }
+        .board-item:hover {
+            background: #f8fafc;
+        }
+        .board-item .kind {
+            flex-shrink: 0;
+            line-height: 0;
+        }
+        .board-item .kind-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            flex-shrink: 0;
+        }
+        .board-item .ttl {
+            font-size: 0.8rem;
+            color: #1e293b;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
     </style>
 </head>
 <body>
 
 <div class="instructions">
-    Wクリック: 追加・編集 / ドラッグ: 移動 / Ctrl+ホイール: ズーム / Ctrl+V: OPML貼付 / N: カード追加 / G: グループ追加
+    Wクリック: 追加・編集 / ドラッグ: 移動 / Ctrl+ホイール: ズーム / Ctrl+V: OPML貼付 / N: カード追加 / G: グループ追加 / T: テキスト / L: 一覧
 </div>
 
 <div id="canvas-container">
     <div id="board"></div>
+</div>
+
+<div id="board-panel">
+    <div class="flex items-center justify-between px-4 py-3 border-b border-slate-200">
+        <div class="font-bold text-sm text-slate-800">ボード内一覧 <span id="board-list-count" class="text-xs text-slate-400 font-normal"></span></div>
+        <button onclick="toggleBoardPanel(false)" class="text-slate-400 hover:text-slate-600 text-lg leading-none">&times;</button>
+    </div>
+    <div id="board-list" class="flex-1 overflow-y-auto"></div>
 </div>
 
 <div id="poic-panel">
@@ -448,7 +543,6 @@
         <button onclick="zoomAroundCenter(1/1.2)" class="p-1 hover:bg-gray-100 rounded-full w-8 h-8 flex items-center justify-center font-bold text-sm">－</button>
         <span id="zoom-level" onclick="zoomTo100()" title="クリックで100%に戻す" class="text-xs font-mono w-10 text-center text-gray-600 cursor-pointer hover:text-blue-500">100%</span>
         <button onclick="zoomAroundCenter(1.2)" class="p-1 hover:bg-gray-100 rounded-full w-8 h-8 flex items-center justify-center font-bold text-sm">＋</button>
-        <button onclick="resetZoom()" class="text-[10px] text-blue-500 hover:underline px-2">1:1</button>
     </div>
     <div class="flex items-center gap-1 border-r pr-4 border-gray-200">
         <button onclick="changeFontSize(-1)" title="文字を小さく" class="p-1 hover:bg-gray-100 rounded-full w-8 h-8 flex items-center justify-center font-bold text-[10px]">A-</button>
@@ -457,8 +551,10 @@
     </div>
     <span id="card-count" class="text-[10px] text-slate-400 font-bold tracking-wider min-w-[40px]">0 件</span>
     <button onclick="togglePoicPanel()" class="btn border border-slate-200 hover:bg-slate-50">d-PoIC</button>
+    <button onclick="toggleBoardPanel()" class="btn border border-slate-200 hover:bg-slate-50">一覧</button>
     <button onclick="addCard()" class="btn btn-primary">カード追加</button>
     <button onclick="addGroup()" class="btn btn-group">グループ追加</button>
+    <button onclick="addFreeText()" class="btn border border-slate-200 hover:bg-slate-50">テキスト</button>
     <button onclick="copyOPML()" class="btn border border-slate-200 hover:bg-slate-50">OPMLコピー</button>
     <button onclick="clearBoard()" class="btn text-red-400 hover:bg-red-50">全削除</button>
 </div>
@@ -490,6 +586,7 @@
         scale: 1,
         nodes: [],
         groups: [],
+        texts: [],
         maxZ: 1000
     };
 
@@ -514,9 +611,11 @@
                 state.groups = state.groups || [];
                 // 未入力のまま保存されてしまった新規カードは読み込み時に掃除する
                 state.nodes = (state.nodes || []).filter(n => !(n.isNew && !(n.title || '').trim() && !(n.body || '').trim()));
+                state.texts = (state.texts || []).filter(t => !(t.isNew && !(t.text || '').trim()));
                 updateTransform();
                 state.nodes.forEach(renderCard);
                 state.groups.forEach(renderGroup);
+                state.texts.forEach(renderText);
                 updateCounter();
             } catch(e) { console.error('Failed to load state', e); }
         }
@@ -532,6 +631,7 @@
 
     function updateCounter() {
         cardCountDisplay.innerText = `${state.nodes.length} 件`;
+        renderBoardList();
     }
 
     let isPanning = false; let panStartX, panStartY;
@@ -590,15 +690,6 @@
         saveState();
     }
 
-    function resetZoom() {
-        state.scale = 1;
-        state.offsetX = 0;
-        state.offsetY = 0;
-        updateTransform();
-        zoomDisplay.innerText = '100%';
-        saveState();
-    }
-
     // %表示クリック用: 画面中央を保ったまま倍率だけ100%に戻す（位置はリセットしない）
     function zoomTo100() {
         const cx = window.innerWidth / 2;
@@ -651,8 +742,15 @@
         } else if (e.key === 'g' || e.key === 'G') {
             e.preventDefault();
             addGroup();
+        } else if (e.key === 't' || e.key === 'T') {
+            e.preventDefault();
+            addFreeText();
+        } else if (e.key === 'l' || e.key === 'L') {
+            e.preventDefault();
+            toggleBoardPanel();
         } else if (e.key === 'Escape') {
             togglePoicPanel(false);
+            toggleBoardPanel(false);
         }
     });
 
@@ -716,6 +814,7 @@
             if (group) {
                 group.title = el.innerText;
                 saveState();
+                renderBoardList();
             }
         } else {
             const node = state.nodes.find(n => n.id === id);
@@ -752,6 +851,7 @@
                     }
                 }, 0);
             }
+            renderBoardList();
         }
     }
 
@@ -1238,6 +1338,7 @@
         if (confirm('全てのカードとグループを削除しますか？')) {
             state.nodes = []; 
             state.groups = [];
+            state.texts = [];
             board.innerHTML = ''; 
             state.maxZ = 1000; 
             saveState(); 
@@ -1358,6 +1459,170 @@
             createCard(x, y, {}, true);
         }
     };
+
+    // ===== 自由テキスト =====
+    function renderText(t) {
+        const el = document.createElement('div');
+        el.className = 'free-text';
+        el.id = t.id;
+        el.style.left = `${t.x}px`;
+        el.style.top = `${t.y}px`;
+        el.style.zIndex = t.z || 1000;
+
+        const span = document.createElement('span');
+        span.className = 'text-content';
+        span.innerText = t.text;
+        span.onblur = () => endTextEdit(span, t);
+
+        const del = document.createElement('div');
+        del.className = 'delete-btn';
+        del.innerHTML = '&times;';
+        del.onclick = (e) => {
+            e.stopPropagation();
+            state.texts = state.texts.filter(x => x.id !== t.id);
+            el.remove();
+            saveState();
+            renderBoardList();
+        };
+
+        el.append(span, del);
+
+        el.ondblclick = (e) => {
+            e.stopPropagation();
+            startTextEdit(span, t);
+        };
+
+        el.onmousedown = (e) => {
+            if (e.target === del || el.classList.contains('editing')) return;
+            state.maxZ++;
+            t.z = state.maxZ;
+            el.style.zIndex = t.z;
+            draggingNode = t;
+            draggingElement = el;
+            dragStartX = e.clientX;
+            dragStartY = e.clientY;
+            e.preventDefault();
+        };
+
+        board.appendChild(el);
+        return el;
+    }
+
+    function startTextEdit(span, t) {
+        const el = span.closest('.free-text');
+        el.classList.add('editing');
+        span.contentEditable = "true";
+        span.focus();
+    }
+
+    function endTextEdit(span, t) {
+        const el = span.closest('.free-text');
+        if (!el || !el.classList.contains('editing')) return;
+        el.classList.remove('editing');
+        span.contentEditable = "false";
+        t.text = span.innerText;
+        if (!t.text.trim()) {
+            // 空のテキストは残さない（新規作成のキャンセルも兼ねる）
+            state.texts = state.texts.filter(x => x.id !== t.id);
+            el.remove();
+        } else {
+            delete t.isNew;
+        }
+        saveState();
+        renderBoardList();
+    }
+
+    function addFreeText() {
+        const x = (-state.offsetX + window.innerWidth / 2 - 60) / state.scale;
+        const y = (-state.offsetY + window.innerHeight / 2 - 20) / state.scale;
+        const t = { id: 't' + Date.now() + Math.random(), x: x, y: y, z: ++state.maxZ, text: '', isNew: true };
+        state.texts.push(t);
+        const el = renderText(t);
+        saveState();
+        renderBoardList();
+        setTimeout(() => startTextEdit(el.querySelector('.text-content'), t), 10);
+    }
+
+    // ===== ボード内一覧パネル =====
+    function toggleBoardPanel(force) {
+        const panel = document.getElementById('board-panel');
+        const open = typeof force === 'boolean' ? force : !panel.classList.contains('open');
+        if (open) {
+            togglePoicPanel(false);
+            renderBoardList();
+        }
+        panel.classList.toggle('open', open);
+    }
+
+    function renderBoardList() {
+        const panel = document.getElementById('board-panel');
+        const list = document.getElementById('board-list');
+        if (!panel || !list || !panel.classList.contains('open')) return;
+        document.getElementById('board-list-count').innerText = `カード${state.nodes.length} / グループ${state.groups.length} / テキスト${state.texts.length}`;
+        list.innerHTML = '';
+
+        const addItem = (kindHtml, title, node) => {
+            const row = document.createElement('div');
+            row.className = 'board-item';
+            const kind = document.createElement('span');
+            kind.className = 'kind';
+            kind.innerHTML = kindHtml;
+            const ttl = document.createElement('div');
+            ttl.className = 'ttl';
+            ttl.innerText = title || '(無題)';
+            row.append(kind, ttl);
+            row.onclick = () => panToBoardNode(node);
+            list.appendChild(row);
+        };
+
+        state.groups.forEach(g => {
+            addItem('<span class="kind-dot" style="display:block;background:#93c5fd"></span>', g.title, g);
+        });
+        state.nodes.forEach(n => {
+            const icon = (n.type && POIC_TYPE_ICON_PATHS[n.type])
+                ? poicTypeIconSvg(n.type, 15)
+                : '<span class="kind-dot" style="display:block;background:#cbd5e1"></span>';
+            addItem(icon, n.title, n);
+        });
+        state.texts.forEach(t => {
+            addItem('<span class="kind-dot" style="display:block;background:#64748b"></span>', (t.text || '').split('\n')[0], t);
+        });
+
+        if (!list.children.length) {
+            list.innerHTML = '<div class="px-4 py-3 text-xs text-slate-400">ボードは空です</div>';
+        }
+    }
+
+    function panToBoardNode(node) {
+        const el = document.getElementById(node.id);
+        const w = el ? el.offsetWidth : (node.width || 250);
+        const h = el ? el.offsetHeight : (node.height || 120);
+        const tx = window.innerWidth / 2 - (node.x + w / 2) * state.scale;
+        const ty = window.innerHeight / 2 - (node.y + h / 2) * state.scale;
+        animatePan(tx, ty);
+        if (el) {
+            setTimeout(() => {
+                el.classList.add('flash');
+                setTimeout(() => el.classList.remove('flash'), 1200);
+            }, 430);
+        }
+    }
+
+    function animatePan(tx, ty) {
+        const sx = state.offsetX;
+        const sy = state.offsetY;
+        const start = performance.now();
+        function step(now) {
+            const p = Math.min(1, (now - start) / 400);
+            const e = 1 - Math.pow(1 - p, 3);
+            state.offsetX = sx + (tx - sx) * e;
+            state.offsetY = sy + (ty - sy) * e;
+            updateTransform();
+            if (p < 1) requestAnimationFrame(step);
+            else saveState();
+        }
+        requestAnimationFrame(step);
+    }
 
     // ===== d-PoIC連携：カード一覧の取得（読み取り専用） =====
     // d-PoICと同一オリジンのため、そのIndexedDB (poic_db / poic_store / 'poic-cards') を読む。
@@ -1549,6 +1814,7 @@
     function togglePoicPanel(force) {
         const panel = document.getElementById('poic-panel');
         const open = typeof force === 'boolean' ? force : !panel.classList.contains('open');
+        if (open) toggleBoardPanel(false);
         panel.classList.toggle('open', open);
         if (open && !poicCards.length) reloadPoicCards();
     }
@@ -1557,6 +1823,8 @@
     container.addEventListener('mousedown', () => {
         const panel = document.getElementById('poic-panel');
         if (panel && panel.classList.contains('open')) togglePoicPanel(false);
+        const bPanel = document.getElementById('board-panel');
+        if (bPanel && bPanel.classList.contains('open')) toggleBoardPanel(false);
     });
 
     container.addEventListener('dragover', (e) => {
