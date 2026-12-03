@@ -508,16 +508,170 @@
             overflow: hidden;
             text-overflow: ellipsis;
         }
+
+        /* 接続・自由矢印（SVGレイヤー） */
+        #conn-svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 1px;
+            height: 1px;
+            overflow: visible;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .conn-path {
+            fill: none;
+            stroke: #94a3b8;
+            stroke-width: 1.5;
+            cursor: pointer;
+            pointer-events: stroke;
+        }
+        .conn-path:hover {
+            stroke: #64748b;
+            stroke-width: 2.5;
+        }
+        .conn-path.selected {
+            stroke: #3b82f6;
+            stroke-width: 2.5;
+        }
+        .conn-hitbox {
+            fill: none;
+            stroke: transparent;
+            stroke-width: 16;
+            cursor: pointer;
+            pointer-events: stroke;
+        }
+        .conn-label-text {
+            fill: #475569;
+            font-size: var(--fs-body, 0.75rem);
+            font-weight: 500;
+            text-anchor: middle;
+            dominant-baseline: middle;
+            cursor: pointer;
+            pointer-events: all;
+        }
+        .arrow-handle {
+            fill: #fff;
+            stroke: #3b82f6;
+            stroke-width: 2;
+            cursor: grab;
+            pointer-events: all;
+        }
+        .card.connect-source, .group.connect-source {
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.6) !important;
+        }
+        body.connect-mode .card, body.connect-mode .group {
+            cursor: pointer;
+        }
+        body.arrow-draw-mode #canvas-container {
+            cursor: crosshair;
+        }
+
+        /* ラベル編集ポップアップ */
+        #label-editor {
+            position: fixed;
+            z-index: 10002;
+            display: none;
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgb(0 0 0 / 0.15);
+            padding: 10px;
+            width: 232px;
+            flex-direction: column;
+            gap: 8px;
+        }
+        #label-editor.open {
+            display: flex;
+        }
+        #label-input {
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 6px 8px;
+            font-size: 0.8rem;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        #label-input:focus {
+            outline: none;
+            border-color: #93c5fd;
+        }
+        .le-types {
+            display: flex;
+            gap: 4px;
+        }
+        .le-type-btn {
+            flex: 1;
+            font-size: 0.7rem;
+            padding: 4px 0;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            color: #475569;
+            background: #fff;
+            cursor: pointer;
+        }
+        .le-type-btn.active {
+            background: #dbeafe;
+            border-color: #93c5fd;
+            color: #1d4ed8;
+        }
+        .le-actions {
+            display: flex;
+            justify-content: space-between;
+        }
+        .le-actions button {
+            font-size: 0.7rem;
+            color: #64748b;
+            padding: 2px 6px;
+            cursor: pointer;
+        }
+        .le-actions .le-del {
+            color: #ef4444;
+        }
+
+        /* ツールバーのアイコンボタン */
+        .btn-icon {
+            padding: 7px;
+            line-height: 0;
+        }
+        .btn-icon svg {
+            display: block;
+        }
+        .btn.active {
+            background: #dbeafe !important;
+            color: #1d4ed8;
+            border-color: #93c5fd !important;
+        }
     </style>
 </head>
 <body>
 
 <div class="instructions">
-    Wクリック: 追加・編集 / ドラッグ: 移動 / Ctrl+ホイール: ズーム / Ctrl+V: OPML貼付 / N: カード追加 / G: グループ追加 / T: テキスト / L: 一覧
+    Wクリック: 追加・編集 / ドラッグ: 移動 / Ctrl+ホイール: ズーム / Ctrl+V: OPML貼付 / N: カード追加 / G: グループ追加 / T: テキスト / L: 一覧 / C: 接続 / A: 矢印 / Ctrl+Z: 元に戻す
 </div>
 
 <div id="canvas-container">
-    <div id="board"></div>
+    <div id="board"><svg id="conn-svg"><defs>
+        <marker id="arrow-tip" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#94a3b8"/></marker>
+        <marker id="arrow-tip-sel" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#3b82f6"/></marker>
+        <marker id="arrow-tip-start" markerWidth="8" markerHeight="6" refX="1" refY="3" orient="auto-start-reverse"><polygon points="0 0, 8 3, 0 6" fill="#94a3b8"/></marker>
+        <marker id="arrow-tip-start-sel" markerWidth="8" markerHeight="6" refX="1" refY="3" orient="auto-start-reverse"><polygon points="0 0, 8 3, 0 6" fill="#3b82f6"/></marker>
+    </defs></svg></div>
+</div>
+
+<div id="label-editor">
+    <input id="label-input" type="text" placeholder="ラベル（任意）">
+    <div class="le-types">
+        <button class="le-type-btn" data-type="line" onclick="setLinkType('line')">線</button>
+        <button class="le-type-btn" data-type="arrow" onclick="setLinkType('arrow')">矢印</button>
+        <button class="le-type-btn" data-type="dashed" onclick="setLinkType('dashed')">破線</button>
+        <button class="le-type-btn" data-type="both-arrow" onclick="setLinkType('both-arrow')">両矢印</button>
+    </div>
+    <div class="le-actions">
+        <button class="le-del" onclick="deleteEditingLink()">削除</button>
+        <button onclick="closeLabelEditor()">閉じる</button>
+    </div>
 </div>
 
 <div id="board-panel">
@@ -551,28 +705,33 @@
 
 <div class="controls">
     <div class="flex items-center gap-2 border-r pr-4 border-gray-200">
-        <button onclick="zoomAroundCenter(1/1.2)" class="p-1 hover:bg-gray-100 rounded-full w-8 h-8 flex items-center justify-center font-bold text-sm">－</button>
+        <button onclick="zoomAroundCenter(1/1.2)" title="縮小" class="p-1 hover:bg-gray-100 rounded-full w-8 h-8 flex items-center justify-center text-slate-600"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/><line x1="8" x2="14" y1="11" y2="11"/></svg></button>
         <span id="zoom-level" onclick="zoomTo100()" title="クリックで100%に戻す" class="text-xs font-mono w-10 text-center text-gray-600 cursor-pointer hover:text-blue-500">100%</span>
-        <button onclick="zoomAroundCenter(1.2)" class="p-1 hover:bg-gray-100 rounded-full w-8 h-8 flex items-center justify-center font-bold text-sm">＋</button>
+        <button onclick="zoomAroundCenter(1.2)" title="拡大" class="p-1 hover:bg-gray-100 rounded-full w-8 h-8 flex items-center justify-center text-slate-600"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/><line x1="11" x2="11" y1="8" y2="14"/><line x1="8" x2="14" y1="11" y2="11"/></svg></button>
     </div>
     <div class="flex items-center gap-1 border-r pr-4 border-gray-200">
-        <button onclick="changeFontSize(-1)" title="文字を小さく" class="p-1 hover:bg-gray-100 rounded-full w-8 h-8 flex items-center justify-center font-bold text-[10px]">A-</button>
+        <button onclick="changeFontSize(-1)" title="文字を小さく" class="p-1 hover:bg-gray-100 rounded-full w-8 h-8 flex items-center justify-center text-slate-600"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 9 6l5 14"/><path d="M6.2 15h5.6"/><line x1="17" x2="22" y1="18" y2="18"/></svg></button>
         <span id="font-size-val" class="text-xs font-mono w-6 text-center text-gray-600">M</span>
-        <button onclick="changeFontSize(1)" title="文字を大きく" class="p-1 hover:bg-gray-100 rounded-full w-8 h-8 flex items-center justify-center font-bold text-sm">A+</button>
+        <button onclick="changeFontSize(1)" title="文字を大きく" class="p-1 hover:bg-gray-100 rounded-full w-8 h-8 flex items-center justify-center text-slate-600"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 9 6l5 14"/><path d="M6.2 15h5.6"/><line x1="19.5" x2="19.5" y1="15.5" y2="20.5"/><line x1="17" x2="22" y1="18" y2="18"/></svg></button>
     </div>
     <span id="card-count" class="text-[10px] text-slate-400 font-bold tracking-wider min-w-[40px]">0 件</span>
-    <button onclick="togglePoicPanel()" class="btn border border-slate-200 hover:bg-slate-50">d-PoIC</button>
-    <button onclick="toggleBoardPanel()" class="btn border border-slate-200 hover:bg-slate-50">一覧</button>
-    <button onclick="addCard()" class="btn btn-primary">カード追加</button>
-    <button onclick="addGroup()" class="btn btn-group">グループ追加</button>
-    <button onclick="addFreeText()" class="btn border border-slate-200 hover:bg-slate-50">テキスト</button>
-    <button onclick="copyOPML()" class="btn border border-slate-200 hover:bg-slate-50">OPMLコピー</button>
-    <button onclick="clearBoard()" class="btn text-red-400 hover:bg-red-50">全削除</button>
+    <button onclick="togglePoicPanel()" title="d-PoICカード" class="btn btn-icon border border-slate-200 hover:bg-slate-50"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg></button>
+    <button onclick="toggleBoardPanel()" title="ボード内一覧 (L)" class="btn btn-icon border border-slate-200 hover:bg-slate-50"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></svg></button>
+    <button id="conn-btn" onclick="toggleConnectMode()" title="接続モード (C)" class="btn btn-icon border border-slate-200 hover:bg-slate-50"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="19" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><path d="M5 16.5v-3A3.5 3.5 0 0 1 8.5 10H13a3.5 3.5 0 0 0 3.5-3.5v-1"/></svg></button>
+    <button id="arrow-btn" onclick="toggleArrowDraw()" title="自由矢印を描く (A)" class="btn btn-icon border border-slate-200 hover:bg-slate-50"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 5h6v6"/><path d="M19 5 5 19"/></svg></button>
+    <button onclick="addCard()" title="カード追加 (N)" class="btn btn-icon btn-primary"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 8v8"/><path d="M8 12h8"/></svg></button>
+    <button onclick="addGroup()" title="グループ追加 (G)" class="btn btn-icon btn-group"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg></button>
+    <button onclick="addFreeText()" title="テキスト追加 (T)" class="btn btn-icon border border-slate-200 hover:bg-slate-50"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" x2="15" y1="20" y2="20"/><line x1="12" x2="12" y1="4" y2="20"/></svg></button>
+    <button onclick="undo()" title="元に戻す (Ctrl+Z)" class="btn btn-icon border border-slate-200 hover:bg-slate-50"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></svg></button>
+    <button onclick="redo()" title="やり直す (Ctrl+Shift+Z)" class="btn btn-icon border border-slate-200 hover:bg-slate-50"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5 5.5 5.5 0 0 0 9.5 20H13"/></svg></button>
+    <button onclick="copyOPML()" title="OPMLをコピー" class="btn btn-icon border border-slate-200 hover:bg-slate-50"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+    <button onclick="clearBoard()" title="全削除" class="btn btn-icon text-red-400 hover:bg-red-50"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg></button>
 </div>
 
 <script>
     const container = document.getElementById('canvas-container');
     const board = document.getElementById('board');
+    const connSvg = document.getElementById('conn-svg');
     const zoomDisplay = document.getElementById('zoom-level');
     const cardCountDisplay = document.getElementById('card-count');
     const STORAGE_KEY = 'cardboard_v12_state';
@@ -598,6 +757,8 @@
         nodes: [],
         groups: [],
         texts: [],
+        connections: [],
+        arrows: [],
         maxZ: 1000
     };
 
@@ -611,6 +772,16 @@
     let resizingTextEl = null;
     let dragStartX, dragStartY;
     let resizeStartW, resizeStartH;
+    // 接続・自由矢印の状態（loadStateより前に初期化しておく）
+    let connectMode = false;
+    let connectSourceId = null;
+    let selectedConnId = null;
+    let selectedArrowId = null;
+    let arrowDrawMode = false;
+    let arrowDrawStart = null;
+    let arrowPreview = null;
+    let arrowDrag = null;
+    let editingLink = null;
     let edgeScrollInterval = null;
     const scrollEdgeSize = 50;
     const scrollSpeed = 10;
@@ -625,17 +796,73 @@
                 // 未入力のまま保存されてしまった新規カードは読み込み時に掃除する
                 state.nodes = (state.nodes || []).filter(n => !(n.isNew && !(n.title || '').trim() && !(n.body || '').trim()));
                 state.texts = (state.texts || []).filter(t => !(t.isNew && !(t.text || '').trim()));
+                state.connections = state.connections || [];
+                state.arrows = state.arrows || [];
                 updateTransform();
                 state.nodes.forEach(renderCard);
                 state.groups.forEach(renderGroup);
                 state.texts.forEach(renderText);
+                renderConnections();
+                renderArrows();
                 updateCounter();
             } catch(e) { console.error('Failed to load state', e); }
         }
     }
 
+    // ===== Undo/Redo（saveStateの内容差分で履歴を積む） =====
+    let undoStack = [];
+    let redoStack = [];
+    let lastContent = null;
+    function contentSnapshot() {
+        return JSON.stringify({ nodes: state.nodes, groups: state.groups, texts: state.texts, connections: state.connections, arrows: state.arrows, maxZ: state.maxZ });
+    }
     function saveState() {
+        const cur = contentSnapshot();
+        if (lastContent === null) {
+            lastContent = cur;
+        } else if (cur !== lastContent) {
+            undoStack.push(lastContent);
+            if (undoStack.length > 40) undoStack.shift();
+            redoStack = [];
+            lastContent = cur;
+        }
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+    function renderAll() {
+        board.querySelectorAll('.card, .group, .free-text').forEach(el => el.remove());
+        selectedConnId = null;
+        selectedArrowId = null;
+        state.nodes.forEach(renderCard);
+        state.groups.forEach(renderGroup);
+        state.texts.forEach(renderText);
+        renderConnections();
+        renderArrows();
+    }
+    function applyContent(json) {
+        const data = JSON.parse(json);
+        state.nodes = data.nodes || [];
+        state.groups = data.groups || [];
+        state.texts = data.texts || [];
+        state.connections = data.connections || [];
+        state.arrows = data.arrows || [];
+        state.maxZ = data.maxZ || 1000;
+        lastContent = json;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        renderAll();
+        updateCounter();
+        refreshPoicBadges();
+    }
+    function undo() {
+        if (!undoStack.length) { showToast('戻れる履歴がありません'); return; }
+        redoStack.push(lastContent);
+        applyContent(undoStack.pop());
+        showToast('元に戻しました');
+    }
+    function redo() {
+        if (!redoStack.length) { showToast('やり直せる履歴がありません'); return; }
+        undoStack.push(lastContent);
+        applyContent(redoStack.pop());
+        showToast('やり直しました');
     }
 
     function updateTransform() {
@@ -745,9 +972,23 @@
 
     // ショートカットキー（基盤: N / G / Esc）
     window.addEventListener('keydown', (e) => {
-        if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+        if (e.isComposing) return;
         const active = document.activeElement;
         const isEditing = active && (active.isContentEditable || active.tagName === 'INPUT' || active.tagName === 'TEXTAREA');
+        // Undo/Redo（編集中はブラウザ標準のテキストUndoを優先）
+        if ((e.ctrlKey || e.metaKey) && !isEditing) {
+            if (e.key === 'z' && !e.shiftKey) {
+                e.preventDefault();
+                undo();
+                return;
+            }
+            if ((e.key === 'Z' && e.shiftKey) || (e.key === 'z' && e.shiftKey) || e.key === 'y') {
+                e.preventDefault();
+                redo();
+                return;
+            }
+        }
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
         if (isEditing) return;
         if (e.key === 'n' || e.key === 'N') {
             e.preventDefault();
@@ -761,9 +1002,23 @@
         } else if (e.key === 'l' || e.key === 'L') {
             e.preventDefault();
             toggleBoardPanel();
+        } else if (e.key === 'c' || e.key === 'C') {
+            e.preventDefault();
+            toggleConnectMode();
+        } else if (e.key === 'a' || e.key === 'A') {
+            e.preventDefault();
+            toggleArrowDraw();
+        } else if (e.key === 'Delete' || e.key === 'Backspace') {
+            if (selectedConnId || selectedArrowId) {
+                e.preventDefault();
+                deleteSelectedLink();
+            }
         } else if (e.key === 'Escape') {
             togglePoicPanel(false);
             toggleBoardPanel(false);
+            if (connectMode) toggleConnectMode(false);
+            if (arrowDrawMode) toggleArrowDraw(false);
+            clearLinkSelection();
         }
     });
 
@@ -976,7 +1231,9 @@
         del.onclick = (e) => {
             e.stopPropagation();
             state.nodes = state.nodes.filter(n => n.id !== node.id);
+            state.connections = state.connections.filter(c => c.fromId !== node.id && c.toId !== node.id);
             el.remove();
+            renderConnections();
             saveState();
             updateCounter();
             refreshPoicBadges();
@@ -998,6 +1255,7 @@
         else el.append(titleRow, bodyEl, sendBtn, del, resizer);
 
         el.onmousedown = (e) => {
+            if (connectMode && e.target !== del && e.target !== sendBtn) { e.stopPropagation(); handleConnectClick(node.id, el); return; }
             if (e.target.closest('a') || e.target === del || el.classList.contains('editing')) return;
             
             state.maxZ++;
@@ -1076,6 +1334,8 @@
             e.stopPropagation();
             // グループを削除（カードは削除しない）
             state.groups = state.groups.filter(g => g.id !== group.id);
+            state.connections = state.connections.filter(c => c.fromId !== group.id && c.toId !== group.id);
+            renderConnections();
             state.nodes.forEach(n => {
                 if (n.groupId === group.id) delete n.groupId;
             });
@@ -1090,6 +1350,7 @@
         el.append(titleEl, del, resizer);
 
         el.onmousedown = (e) => {
+            if (connectMode && e.target !== del) { e.stopPropagation(); handleConnectClick(group.id, el); return; }
             if (e.target === del || el.classList.contains('editing')) return;
             
             // グループのz-indexは更新しない（常に背面）
@@ -1181,6 +1442,8 @@
                 }
             }
         }
+        // ドラッグ・リサイズ中は接続線を追随させる
+        if (draggingNode || resizingNode) renderConnections();
     };
 
     window.onmouseup = () => {
@@ -1367,13 +1630,15 @@
     }
 
     function clearBoard() {
-        if (confirm('全てのカードとグループを削除しますか？')) {
-            state.nodes = []; 
+        if (confirm('全てのカード・グループ・テキスト・接続を削除しますか？')) {
+            state.nodes = [];
             state.groups = [];
             state.texts = [];
-            board.innerHTML = ''; 
-            state.maxZ = 1000; 
-            saveState(); 
+            state.connections = [];
+            state.arrows = [];
+            state.maxZ = 1000;
+            renderAll();
+            saveState();
             updateCounter();
             refreshPoicBadges();
         }
@@ -1681,6 +1946,417 @@
         requestAnimationFrame(step);
     }
 
+    // ===== 接続・自由矢印 =====
+    function clientToBoard(cx, cy) {
+        const rect = container.getBoundingClientRect();
+        return {
+            x: (cx - rect.left - state.offsetX) / state.scale,
+            y: (cy - rect.top - state.offsetY) / state.scale
+        };
+    }
+
+    function findEndpoint(id) {
+        return state.nodes.find(n => n.id === id) || state.groups.find(g => g.id === id);
+    }
+
+    function endpointSize(obj) {
+        const el = document.getElementById(obj.id);
+        return {
+            w: el ? el.offsetWidth : (obj.width || 250),
+            h: el ? el.offsetHeight : (obj.height || 120)
+        };
+    }
+
+    function getAttachPoints(from, to) {
+        const fs = endpointSize(from), ts = endpointSize(to);
+        const fc = { x: from.x + fs.w / 2, y: from.y + fs.h / 2 };
+        const tc = { x: to.x + ts.w / 2, y: to.y + ts.h / 2 };
+        const dx = tc.x - fc.x, dy = tc.y - fc.y;
+        let fp, tp;
+        if (Math.abs(dx) >= Math.abs(dy)) {
+            if (dx > 0) { fp = { x: from.x + fs.w, y: fc.y }; tp = { x: to.x, y: tc.y }; }
+            else { fp = { x: from.x, y: fc.y }; tp = { x: to.x + ts.w, y: tc.y }; }
+        } else {
+            if (dy > 0) { fp = { x: fc.x, y: from.y + fs.h }; tp = { x: tc.x, y: to.y }; }
+            else { fp = { x: fc.x, y: from.y }; tp = { x: tc.x, y: to.y + ts.h }; }
+        }
+        return { fp, tp };
+    }
+
+    function connPath(fp, tp, offset) {
+        const dx = tp.x - fp.x, dy = tp.y - fp.y;
+        const len = Math.sqrt(dx * dx + dy * dy) || 1;
+        const nx = -dy / len, ny = dx / len;
+        const fsx = fp.x + nx * offset, fsy = fp.y + ny * offset;
+        const tex = tp.x + nx * offset, tey = tp.y + ny * offset;
+        const ddx = tex - fsx, ddy = tey - fsy;
+        if (Math.abs(ddy) > Math.abs(ddx) * 0.5) {
+            return `M${fsx} ${fsy} C${fsx} ${fsy + Math.abs(ddy) * .5} ${tex} ${tey - Math.abs(ddy) * .5} ${tex} ${tey}`;
+        }
+        return `M${fsx} ${fsy} C${fsx + ddx * .5} ${fsy} ${tex - ddx * .5} ${tey} ${tex} ${tey}`;
+    }
+
+    function linkFontPx() {
+        const v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fs-body')) || 0.75;
+        return v * 16;
+    }
+
+    function applyLinkTypeAttrs(el, type, isSel) {
+        if (type === 'dashed') el.setAttribute('stroke-dasharray', '6 4');
+        if (type === 'arrow' || type === 'dashed') {
+            el.setAttribute('marker-end', isSel ? 'url(#arrow-tip-sel)' : 'url(#arrow-tip)');
+        } else if (type === 'both-arrow') {
+            el.setAttribute('marker-end', isSel ? 'url(#arrow-tip-sel)' : 'url(#arrow-tip)');
+            el.setAttribute('marker-start', isSel ? 'url(#arrow-tip-start-sel)' : 'url(#arrow-tip-start)');
+        }
+    }
+
+    function makeLabelEls(parent, label, mx, my, onSelect, onEdit) {
+        const fsPx = linkFontPx();
+        const rw = label.length * fsPx * 0.62 + fsPx * 1.8;
+        const rh = fsPx * 2.1;
+        const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        rect.setAttribute('x', mx - rw / 2);
+        rect.setAttribute('y', my - rh / 2);
+        rect.setAttribute('width', rw);
+        rect.setAttribute('height', rh);
+        rect.setAttribute('rx', 4);
+        rect.setAttribute('fill', '#ffffff');
+        rect.setAttribute('stroke', '#94a3b8');
+        rect.setAttribute('stroke-width', '1');
+        rect.style.pointerEvents = 'all';
+        rect.style.cursor = 'pointer';
+        const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        txt.setAttribute('x', mx);
+        txt.setAttribute('y', my);
+        txt.setAttribute('class', 'conn-label-text');
+        txt.textContent = label;
+        rect.onclick = onSelect;
+        txt.onclick = onSelect;
+        rect.ondblclick = onEdit;
+        txt.ondblclick = onEdit;
+        parent.append(rect, txt);
+    }
+
+    function renderConnections() {
+        connSvg.querySelectorAll('g[data-conn]').forEach(g => g.remove());
+        const pairSet = new Set();
+        state.connections.forEach(c => {
+            if (state.connections.some(r => r.fromId === c.toId && r.toId === c.fromId)) pairSet.add(c.id);
+        });
+        state.connections.forEach(conn => {
+            const from = findEndpoint(conn.fromId), to = findEndpoint(conn.toId);
+            if (!from || !to) return;
+            const { fp, tp } = getAttachPoints(from, to);
+            const offset = pairSet.has(conn.id) ? 18 : 0;
+            const d = connPath(fp, tp, offset);
+            const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+            g.setAttribute('data-conn', conn.id);
+            const isSel = selectedConnId === conn.id;
+            const onSelect = (e) => { e.stopPropagation(); selectConn(conn.id); };
+            const onEdit = (e) => { e.stopPropagation(); selectConn(conn.id); openLabelEditor('conn', conn.id, e.clientX, e.clientY); };
+
+            const hit = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            hit.setAttribute('d', d);
+            hit.setAttribute('class', 'conn-hitbox');
+            hit.onclick = onSelect;
+            hit.ondblclick = onEdit;
+
+            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            path.setAttribute('d', d);
+            path.setAttribute('class', 'conn-path' + (isSel ? ' selected' : ''));
+            applyLinkTypeAttrs(path, conn.type || 'line', isSel);
+            path.onclick = onSelect;
+            path.ondblclick = onEdit;
+
+            g.append(hit, path);
+
+            if (conn.label) {
+                const dx = tp.x - fp.x, dy = tp.y - fp.y;
+                const len = Math.sqrt(dx * dx + dy * dy) || 1;
+                const mx = (fp.x + tp.x) / 2 + (-dy / len) * offset;
+                const my = (fp.y + tp.y) / 2 + (dx / len) * offset;
+                makeLabelEls(g, conn.label, mx, my, onSelect, onEdit);
+            }
+            connSvg.appendChild(g);
+        });
+    }
+
+    function selectConn(id) {
+        selectedConnId = id;
+        selectedArrowId = null;
+        renderConnections();
+        renderArrows();
+    }
+
+    function toggleConnectMode(force) {
+        connectMode = typeof force === 'boolean' ? force : !connectMode;
+        connectSourceId = null;
+        document.getElementById('conn-btn').classList.toggle('active', connectMode);
+        document.body.classList.toggle('connect-mode', connectMode);
+        board.querySelectorAll('.connect-source').forEach(el => el.classList.remove('connect-source'));
+        if (connectMode) showToast('接続モード: 起点のカードをクリック');
+    }
+
+    function handleConnectClick(id, el) {
+        if (!connectSourceId) {
+            connectSourceId = id;
+            el.classList.add('connect-source');
+            showToast('接続先をクリック');
+            return;
+        }
+        if (connectSourceId === id) {
+            el.classList.remove('connect-source');
+            connectSourceId = null;
+            return;
+        }
+        const exists = state.connections.some(c => c.fromId === connectSourceId && c.toId === id);
+        if (!exists) {
+            state.connections.push({ id: 'c' + Date.now() + Math.random(), fromId: connectSourceId, toId: id, label: '', type: 'line' });
+            renderConnections();
+            saveState();
+        }
+        toggleConnectMode(false);
+    }
+
+    // ===== 自由矢印 =====
+    function renderArrows() {
+        connSvg.querySelectorAll('g[data-arrow]').forEach(g => g.remove());
+        state.arrows.forEach(arr => {
+            const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+            g.setAttribute('data-arrow', arr.id);
+            const isSel = selectedArrowId === arr.id;
+            const onSelect = (e) => { e.stopPropagation(); selectArrow(arr.id); };
+            const onEdit = (e) => { e.stopPropagation(); selectArrow(arr.id); openLabelEditor('arrow', arr.id, e.clientX, e.clientY); };
+
+            const hit = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            hit.setAttribute('x1', arr.x1);
+            hit.setAttribute('y1', arr.y1);
+            hit.setAttribute('x2', arr.x2);
+            hit.setAttribute('y2', arr.y2);
+            hit.setAttribute('class', 'conn-hitbox');
+            hit.style.cursor = 'move';
+            hit.onclick = onSelect;
+            hit.ondblclick = onEdit;
+            hit.addEventListener('mousedown', (e) => {
+                if (e.button !== 0) return;
+                e.stopPropagation();
+                selectArrow(arr.id);
+                const p = clientToBoard(e.clientX, e.clientY);
+                arrowDrag = { arr: arr, which: 'body', prevX: p.x, prevY: p.y };
+            });
+
+            const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            line.setAttribute('x1', arr.x1);
+            line.setAttribute('y1', arr.y1);
+            line.setAttribute('x2', arr.x2);
+            line.setAttribute('y2', arr.y2);
+            line.setAttribute('class', 'conn-path' + (isSel ? ' selected' : ''));
+            applyLinkTypeAttrs(line, arr.type || 'arrow', isSel);
+            line.onclick = onSelect;
+            line.ondblclick = onEdit;
+
+            g.append(hit, line);
+
+            if (arr.label) {
+                makeLabelEls(g, arr.label, (arr.x1 + arr.x2) / 2, (arr.y1 + arr.y2) / 2, onSelect, onEdit);
+            }
+
+            if (isSel) {
+                [['start', arr.x1, arr.y1], ['end', arr.x2, arr.y2]].forEach(([which, hx, hy]) => {
+                    const h = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                    h.setAttribute('cx', hx);
+                    h.setAttribute('cy', hy);
+                    h.setAttribute('r', 3 + 6 / state.scale);
+                    h.setAttribute('class', 'arrow-handle');
+                    h.addEventListener('mousedown', (e) => {
+                        if (e.button !== 0) return;
+                        e.stopPropagation();
+                        e.preventDefault();
+                        arrowDrag = { arr: arr, which: which };
+                    });
+                    g.appendChild(h);
+                });
+            }
+            connSvg.appendChild(g);
+        });
+    }
+
+    function selectArrow(id) {
+        selectedArrowId = id;
+        selectedConnId = null;
+        renderArrows();
+        renderConnections();
+    }
+
+    function clearLinkSelection() {
+        if (selectedConnId === null && selectedArrowId === null) return;
+        selectedConnId = null;
+        selectedArrowId = null;
+        renderConnections();
+        renderArrows();
+    }
+
+    function deleteSelectedLink() {
+        if (selectedConnId) {
+            state.connections = state.connections.filter(c => c.id !== selectedConnId);
+            selectedConnId = null;
+            renderConnections();
+            saveState();
+        } else if (selectedArrowId) {
+            state.arrows = state.arrows.filter(a => a.id !== selectedArrowId);
+            selectedArrowId = null;
+            renderArrows();
+            saveState();
+        }
+    }
+
+    function toggleArrowDraw(force) {
+        arrowDrawMode = typeof force === 'boolean' ? force : !arrowDrawMode;
+        document.getElementById('arrow-btn').classList.toggle('active', arrowDrawMode);
+        document.body.classList.toggle('arrow-draw-mode', arrowDrawMode);
+        if (!arrowDrawMode && arrowPreview) {
+            arrowPreview.remove();
+            arrowPreview = null;
+            arrowDrawStart = null;
+        }
+        if (arrowDrawMode) showToast('矢印モード: ドラッグで矢印を描く');
+    }
+
+    container.addEventListener('mousedown', (e) => {
+        if (!arrowDrawMode || e.button !== 0) return;
+        if (e.target !== container && e.target !== board) return;
+        e.preventDefault();
+        const p = clientToBoard(e.clientX, e.clientY);
+        arrowDrawStart = p;
+        arrowPreview = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        arrowPreview.setAttribute('x1', p.x);
+        arrowPreview.setAttribute('y1', p.y);
+        arrowPreview.setAttribute('x2', p.x);
+        arrowPreview.setAttribute('y2', p.y);
+        arrowPreview.setAttribute('stroke', '#94a3b8');
+        arrowPreview.setAttribute('stroke-width', '1.5');
+        arrowPreview.setAttribute('stroke-dasharray', '5 3');
+        arrowPreview.setAttribute('marker-end', 'url(#arrow-tip)');
+        connSvg.appendChild(arrowPreview);
+    }, true);
+
+    window.addEventListener('mousemove', (e) => {
+        if (arrowDrawMode && arrowDrawStart && arrowPreview) {
+            const p = clientToBoard(e.clientX, e.clientY);
+            arrowPreview.setAttribute('x2', p.x);
+            arrowPreview.setAttribute('y2', p.y);
+        }
+        if (!arrowDrag) return;
+        const p = clientToBoard(e.clientX, e.clientY);
+        const arr = arrowDrag.arr;
+        if (arrowDrag.which === 'body') {
+            arr.x1 += p.x - arrowDrag.prevX;
+            arr.y1 += p.y - arrowDrag.prevY;
+            arr.x2 += p.x - arrowDrag.prevX;
+            arr.y2 += p.y - arrowDrag.prevY;
+            arrowDrag.prevX = p.x;
+            arrowDrag.prevY = p.y;
+        } else {
+            let px = p.x, py = p.y;
+            const ox = arrowDrag.which === 'start' ? arr.x2 : arr.x1;
+            const oy = arrowDrag.which === 'start' ? arr.y2 : arr.y1;
+            const SNAP = 8 / state.scale;
+            if (Math.abs(px - ox) < SNAP) px = ox;
+            if (Math.abs(py - oy) < SNAP) py = oy;
+            if (arrowDrag.which === 'start') { arr.x1 = px; arr.y1 = py; }
+            else { arr.x2 = px; arr.y2 = py; }
+        }
+        renderArrows();
+    });
+
+    window.addEventListener('mouseup', (e) => {
+        if (arrowDrawStart && arrowPreview) {
+            const p = clientToBoard(e.clientX, e.clientY);
+            arrowPreview.remove();
+            arrowPreview = null;
+            const dx = p.x - arrowDrawStart.x, dy = p.y - arrowDrawStart.y;
+            if (Math.sqrt(dx * dx + dy * dy) > 10) {
+                state.arrows.push({ id: 'ar' + Date.now() + Math.random(), x1: arrowDrawStart.x, y1: arrowDrawStart.y, x2: p.x, y2: p.y, type: 'arrow', label: '' });
+                renderArrows();
+                saveState();
+            }
+            arrowDrawStart = null;
+            toggleArrowDraw(false);
+        }
+        if (arrowDrag) {
+            arrowDrag = null;
+            saveState();
+        }
+    });
+
+    // ===== ラベル編集ポップアップ =====
+    function getLink(kind, id) {
+        return kind === 'conn' ? state.connections.find(c => c.id === id) : state.arrows.find(a => a.id === id);
+    }
+    function openLabelEditor(kind, id, cx, cy) {
+        const link = getLink(kind, id);
+        if (!link) return;
+        editingLink = { kind: kind, id: id };
+        const ed = document.getElementById('label-editor');
+        const input = document.getElementById('label-input');
+        input.value = link.label || '';
+        document.querySelectorAll('.le-type-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.type === (link.type || (kind === 'arrow' ? 'arrow' : 'line')));
+        });
+        ed.classList.add('open');
+        ed.style.left = Math.max(0, Math.min(cx, window.innerWidth - 250)) + 'px';
+        ed.style.top = Math.max(0, Math.min(cy - 90, window.innerHeight - 170)) + 'px';
+        input.focus();
+    }
+    function setLinkType(type) {
+        if (!editingLink) return;
+        const link = getLink(editingLink.kind, editingLink.id);
+        if (!link) return;
+        link.type = type;
+        document.querySelectorAll('.le-type-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.type === type);
+        });
+        renderConnections();
+        renderArrows();
+    }
+    function closeLabelEditor() {
+        if (editingLink) {
+            const link = getLink(editingLink.kind, editingLink.id);
+            if (link) {
+                link.label = document.getElementById('label-input').value;
+                saveState();
+                renderConnections();
+                renderArrows();
+            }
+        }
+        editingLink = null;
+        document.getElementById('label-editor').classList.remove('open');
+    }
+    function deleteEditingLink() {
+        if (!editingLink) return;
+        if (editingLink.kind === 'conn') {
+            state.connections = state.connections.filter(c => c.id !== editingLink.id);
+            if (selectedConnId === editingLink.id) selectedConnId = null;
+        } else {
+            state.arrows = state.arrows.filter(a => a.id !== editingLink.id);
+            if (selectedArrowId === editingLink.id) selectedArrowId = null;
+        }
+        editingLink = null;
+        document.getElementById('label-editor').classList.remove('open');
+        renderConnections();
+        renderArrows();
+        saveState();
+    }
+    document.getElementById('label-input').addEventListener('keydown', (e) => {
+        e.stopPropagation();
+        if (e.key === 'Enter') closeLabelEditor();
+        if (e.key === 'Escape') {
+            editingLink = null;
+            document.getElementById('label-editor').classList.remove('open');
+        }
+    });
+
     // ===== d-PoIC連携：カード一覧の取得（読み取り専用） =====
     // d-PoICと同一オリジンのため、そのIndexedDB (poic_db / poic_store / 'poic-cards') を読む。
     // 書き込みは一切しない。
@@ -1882,6 +2558,7 @@
         if (panel && panel.classList.contains('open')) togglePoicPanel(false);
         const bPanel = document.getElementById('board-panel');
         if (bPanel && bPanel.classList.contains('open')) toggleBoardPanel(false);
+        clearLinkSelection();
     });
 
     container.addEventListener('dragover', (e) => {
