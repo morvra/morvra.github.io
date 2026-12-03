@@ -180,10 +180,16 @@
             background: rgba(147, 197, 253, 0.15);
         }
 
-        .group-title {
+        .group-header {
             position: absolute;
             top: 8px;
             left: 12px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            z-index: 10;
+        }
+        .group-title {
             font-weight: bold;
             font-size: var(--fs-group, 0.9rem);
             color: #1e40af;
@@ -191,8 +197,30 @@
             padding: 4px 8px;
             border-radius: 4px;
             pointer-events: none;
-            z-index: 10;
             background: transparent;
+        }
+        /* グループのOPMLコピーボタン（タイトルの横、ホバーで表示） */
+        .group-copy-btn {
+            width: 22px;
+            height: 22px;
+            background: #fff;
+            color: #64748b;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0;
+            pointer-events: auto;
+            flex-shrink: 0;
+        }
+        .group-copy-btn:hover {
+            color: #2563eb;
+            border-color: #bfdbfe;
+        }
+        .group:hover .group-copy-btn {
+            opacity: 1;
         }
 
         .group.editing .group-title {
@@ -1549,9 +1577,22 @@
         // グループは常にカードより後ろに配置
         el.style.zIndex = (group.z || 1000) - 5000;
 
+        const headerEl = document.createElement('div');
+        headerEl.className = 'group-header';
+
         const titleEl = document.createElement('div');
         titleEl.className = 'group-title';
         titleEl.innerText = group.title;
+
+        const copyBtn = document.createElement('div');
+        copyBtn.className = 'group-copy-btn';
+        copyBtn.title = 'このグループをOPMLでコピー';
+        copyBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+        copyBtn.onclick = (e) => {
+            e.stopPropagation();
+            copyGroupOPML(group);
+        };
+        headerEl.append(titleEl, copyBtn);
 
         titleEl.onblur = () => endEdit(titleEl);
         
@@ -1564,6 +1605,7 @@
 
         el.ondblclick = (e) => {
             e.stopPropagation();
+            if (e.target.closest('.group-copy-btn')) return;
             if (!el.classList.contains('editing')) {
                 startEdit(titleEl);
             }
@@ -1589,11 +1631,11 @@
         const resizer = document.createElement('div');
         resizer.className = 'resizer';
 
-        el.append(titleEl, del, resizer);
+        el.append(headerEl, del, resizer);
 
         el.onmousedown = (e) => {
-            if (connectMode && e.target !== del) { e.stopPropagation(); handleConnectClick(group.id, el); return; }
-            if (e.target === del || el.classList.contains('editing')) return;
+            if (connectMode && e.target !== del && !e.target.closest('.group-copy-btn')) { e.stopPropagation(); handleConnectClick(group.id, el); return; }
+            if (e.target === del || e.target.closest('.group-copy-btn') || el.classList.contains('editing')) return;
             
             // グループのz-indexは更新しない（常に背面）
             
@@ -1900,6 +1942,33 @@
             updateCounter();
             refreshPoicBadges();
         }
+    }
+
+    // グループ単位のOPMLコピー（グループをルートに、配下のカードをぶら下げる）
+    function copyGroupOPML(group) {
+        const cards = getCardsInGroup(group).sort((a, b) => {
+            if (Math.abs(a.y - b.y) < 10) return a.x - b.x;
+            return a.y - b.y;
+        });
+        let opml = `<?xml version="1.0" encoding="UTF-8"?><opml version="2.0"><body>`;
+        opml += `<outline text="${escapeXml(group.title)}">`;
+        cards.forEach(card => {
+            opml += `<outline text="${escapeXml(card.title)}">`;
+            if (card.body) {
+                card.body.split('\n').forEach(line => {
+                    if (line.trim()) opml += `<outline text="${escapeXml(line.trim())}"/>`;
+                });
+            }
+            opml += `</outline>`;
+        });
+        opml += `</outline></body></opml>`;
+        const textArea = document.createElement("textarea");
+        textArea.value = opml;
+        document.body.appendChild(textArea);
+        textArea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textArea);
+        showToast(`グループ「${group.title}」をOPMLでコピーしました`);
     }
 
     function copyOPML() {
