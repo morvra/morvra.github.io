@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CardBoard</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23e2e8f0'/%3E%3Crect x='18' y='10' width='38' height='34' fill='%23cbd5e1'/%3E%3Crect x='8' y='18' width='38' height='34' fill='white' stroke='%2394a3b8'/%3E%3Crect x='8' y='18' width='38' height='6' fill='%233b82f6'/%3E%3Crect x='13' y='29' width='20' height='4' fill='%23334155'/%3E%3Crect x='13' y='37' width='28' height='3' fill='%23cbd5e1'/%3E%3Crect x='13' y='43' width='24' height='3' fill='%23cbd5e1'/%3E%3C/svg%3E">
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         body {
@@ -1111,18 +1112,20 @@
         // 全選択はしない（カーソルは自然にクリック位置に来る）
     }
 
-    // 本文のないカードは本文エリアを隠して小さく表示する（リサイズ済みなら出す）
-    // ※node.heightは全カードに既定値(120)が入るので、広げた判定にはnode.resizedを使う
+    // 本文のないカードは本文エリアを隠して小さく表示する
+    // リサイズ中・本文編集中だけ一時的に出し、本文が書かれなければ小型に戻る
+    // ※node.heightは全カードに既定値(120)が入るので高さ判定には使わない
     function applyCardBodyVisibility(el, node) {
         const bodyEl = el.querySelector('.card-body');
         if (!bodyEl) return;
         const hasBody = !!(node.body || '').trim();
-        const expanded = !!node.resized;
-        bodyEl.style.display = (hasBody || expanded) ? '' : 'none';
-        el.classList.toggle('title-only', !hasBody && !expanded);
-        if (!hasBody && !expanded) {
-            // 小型表示のときは既定の高さを外し、タイトルなりの高さにする
+        bodyEl.style.display = hasBody ? '' : 'none';
+        el.classList.toggle('title-only', !hasBody);
+        if (!hasBody) {
+            // 小型表示：既定の高さを外し、リサイズ状態も解除してタイトルなりの高さにする
             el.style.height = '';
+            el.classList.remove('resized');
+            node.resized = false;
         } else if (node.height) {
             el.style.height = `${node.height}px`;
         }
