@@ -65,7 +65,7 @@
             position: relative;
             z-index: 10; 
             font-weight: bold;
-            font-size: 0.8rem;
+            font-size: var(--fs-title, 0.8rem);
             margin-bottom: 6px;
             border-bottom: 1px solid #f1f5f9;
             padding-bottom: 3px;
@@ -87,7 +87,7 @@
         .card-body {
             position: relative;
             z-index: 1;
-            font-size: 0.75rem;
+            font-size: var(--fs-body, 0.75rem);
             color: #334155;
             white-space: pre-wrap;
             outline: none;
@@ -174,7 +174,7 @@
             top: 8px;
             left: 12px;
             font-weight: bold;
-            font-size: 0.9rem;
+            font-size: var(--fs-group, 0.9rem);
             color: #1e40af;
             outline: none;
             padding: 4px 8px;
@@ -316,7 +316,7 @@
             flex-shrink: 0;
         }
         .meta-chip {
-            font-size: 0.6rem;
+            font-size: calc(var(--fs-body, 0.75rem) * 0.8);
             padding: 1px 7px;
             border-radius: 100px;
             background: #f1f5f9;
@@ -397,7 +397,7 @@
 <body>
 
 <div class="instructions">
-    Wクリック: 追加・編集 / ドラッグ: 移動 / Ctrl+ホイール: ズーム / Ctrl+V: OPML貼付
+    Wクリック: 追加・編集 / ドラッグ: 移動 / Ctrl+ホイール: ズーム / Ctrl+V: OPML貼付 / N: カード追加 / G: グループ追加
 </div>
 
 <div id="canvas-container">
@@ -428,9 +428,14 @@
 <div class="controls">
     <div class="flex items-center gap-2 border-r pr-4 border-gray-200">
         <button onclick="zoomAroundCenter(1/1.2)" class="p-1 hover:bg-gray-100 rounded-full w-8 h-8 flex items-center justify-center font-bold text-sm">－</button>
-        <span id="zoom-level" class="text-xs font-mono w-10 text-center text-gray-600">100%</span>
+        <span id="zoom-level" onclick="zoomTo100()" title="クリックで100%に戻す" class="text-xs font-mono w-10 text-center text-gray-600 cursor-pointer hover:text-blue-500">100%</span>
         <button onclick="zoomAroundCenter(1.2)" class="p-1 hover:bg-gray-100 rounded-full w-8 h-8 flex items-center justify-center font-bold text-sm">＋</button>
         <button onclick="resetZoom()" class="text-[10px] text-blue-500 hover:underline px-2">1:1</button>
+    </div>
+    <div class="flex items-center gap-1 border-r pr-4 border-gray-200">
+        <button onclick="changeFontSize(-1)" title="文字を小さく" class="p-1 hover:bg-gray-100 rounded-full w-8 h-8 flex items-center justify-center font-bold text-[10px]">A-</button>
+        <span id="font-size-val" class="text-xs font-mono w-6 text-center text-gray-600">M</span>
+        <button onclick="changeFontSize(1)" title="文字を大きく" class="p-1 hover:bg-gray-100 rounded-full w-8 h-8 flex items-center justify-center font-bold text-sm">A+</button>
     </div>
     <span id="card-count" class="text-[10px] text-slate-400 font-bold tracking-wider min-w-[40px]">0 件</span>
     <button onclick="togglePoicPanel()" class="btn border border-slate-200 hover:bg-slate-50">d-PoIC</button>
@@ -561,6 +566,63 @@
         zoomDisplay.innerText = '100%';
         saveState();
     }
+
+    // %表示クリック用: 画面中央を保ったまま倍率だけ100%に戻す（位置はリセットしない）
+    function zoomTo100() {
+        const cx = window.innerWidth / 2;
+        const cy = window.innerHeight / 2;
+        const wx = (cx - state.offsetX) / state.scale;
+        const wy = (cy - state.offsetY) / state.scale;
+        state.scale = 1;
+        state.offsetX = cx - wx;
+        state.offsetY = cy - wy;
+        updateTransform();
+        zoomDisplay.innerText = '100%';
+        saveState();
+    }
+
+    // フォントサイズ（XS〜XLの5段階。ボード内要素にCSS変数で効かせる）
+    const FONT_SIZES = [
+        { label: 'XS', title: '.68rem', body: '.64rem', group: '.76rem' },
+        { label: 'S',  title: '.74rem', body: '.70rem', group: '.83rem' },
+        { label: 'M',  title: '.80rem', body: '.75rem', group: '.90rem' },
+        { label: 'L',  title: '.88rem', body: '.82rem', group: '.98rem' },
+        { label: 'XL', title: '.97rem', body: '.90rem', group: '1.07rem' }
+    ];
+    let fontSizeIdx = 2; // 既定はM（従来のサイズ）
+    function applyFontSize(idx) {
+        fontSizeIdx = Math.max(0, Math.min(FONT_SIZES.length - 1, idx));
+        const fs = FONT_SIZES[fontSizeIdx];
+        document.documentElement.style.setProperty('--fs-title', fs.title);
+        document.documentElement.style.setProperty('--fs-body', fs.body);
+        document.documentElement.style.setProperty('--fs-group', fs.group);
+        document.getElementById('font-size-val').innerText = fs.label;
+        localStorage.setItem('cardboard_fontsize', fontSizeIdx);
+    }
+    function changeFontSize(d) {
+        applyFontSize(fontSizeIdx + d);
+    }
+    (() => {
+        const saved = parseInt(localStorage.getItem('cardboard_fontsize'));
+        if (!isNaN(saved)) applyFontSize(saved);
+    })();
+
+    // ショートカットキー（基盤: N / G / Esc）
+    window.addEventListener('keydown', (e) => {
+        if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+        const active = document.activeElement;
+        const isEditing = active && (active.isContentEditable || active.tagName === 'INPUT' || active.tagName === 'TEXTAREA');
+        if (isEditing) return;
+        if (e.key === 'n' || e.key === 'N') {
+            e.preventDefault();
+            addCard();
+        } else if (e.key === 'g' || e.key === 'G') {
+            e.preventDefault();
+            addGroup();
+        } else if (e.key === 'Escape') {
+            togglePoicPanel(false);
+        }
+    });
 
     loadState();
 
