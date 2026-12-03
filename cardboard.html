@@ -306,6 +306,92 @@
 		.card:hover .send-poic-btn {
 		    opacity: 1;
 		}
+
+        /* d-PoICカードのメタ情報（タイプ・タグ） */
+        .card-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin-bottom: 6px;
+            flex-shrink: 0;
+        }
+        .meta-chip {
+            font-size: 0.6rem;
+            padding: 1px 7px;
+            border-radius: 100px;
+            background: #f1f5f9;
+            color: #64748b;
+            line-height: 1.5;
+        }
+        .meta-chip.type {
+            color: #fff;
+            font-weight: 700;
+        }
+
+        /* d-PoICパネル */
+        #poic-panel {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 320px;
+            max-width: 90vw;
+            height: 100vh;
+            background: #fff;
+            border-right: 1px solid #e2e8f0;
+            box-shadow: 4px 0 24px rgb(0 0 0 / 0.08);
+            z-index: 9000;
+            display: none;
+            flex-direction: column;
+        }
+        #poic-panel.open {
+            display: flex;
+        }
+        .poic-item {
+            display: flex;
+            gap: 8px;
+            padding: 8px 10px;
+            border-bottom: 1px solid #f1f5f9;
+            cursor: grab;
+            align-items: flex-start;
+        }
+        .poic-item:hover {
+            background: #f8fafc;
+        }
+        .poic-item .bar {
+            width: 4px;
+            align-self: stretch;
+            border-radius: 2px;
+            flex-shrink: 0;
+        }
+        .poic-item .ttl {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: #1e293b;
+            word-break: break-all;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .poic-item .sub {
+            font-size: 0.65rem;
+            color: #94a3b8;
+            margin-top: 2px;
+            word-break: break-all;
+        }
+        .poic-item.onboard {
+            opacity: 0.55;
+        }
+        .onboard-badge {
+            font-size: 0.6rem;
+            background: #e0e7ff;
+            color: #4338ca;
+            padding: 0 6px;
+            border-radius: 100px;
+            font-weight: 700;
+            white-space: nowrap;
+            margin-top: 2px;
+        }
     </style>
 </head>
 <body>
@@ -318,6 +404,27 @@
     <div id="board"></div>
 </div>
 
+<div id="poic-panel">
+    <div class="flex items-center justify-between px-4 py-3 border-b border-slate-200">
+        <div class="font-bold text-sm text-slate-800">d-PoICカード <span id="poic-count" class="text-xs text-slate-400 font-normal"></span></div>
+        <div class="flex items-center gap-2">
+            <button onclick="reloadPoicCards()" class="text-xs text-blue-500 hover:underline">再読み込み</button>
+            <button onclick="document.getElementById('poic-file').click()" class="text-xs text-blue-500 hover:underline">JSON読込</button>
+            <button onclick="togglePoicPanel(false)" class="text-slate-400 hover:text-slate-600 text-lg leading-none">&times;</button>
+        </div>
+    </div>
+    <div class="px-3 py-2 border-b border-slate-100">
+        <input id="poic-search" type="text" placeholder="タイトル・本文・タグで検索" class="w-full border border-slate-200 rounded px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-200">
+    </div>
+    <div id="poic-status" class="px-4 py-2 text-xs text-slate-400"></div>
+    <div id="poic-list" class="flex-1 overflow-y-auto"></div>
+    <div class="px-4 py-3 border-t border-slate-200 flex items-center justify-between">
+        <span id="poic-selected-count" class="text-xs text-slate-500">0枚選択中</span>
+        <button id="poic-add-btn" onclick="addSelectedPoicCards()" class="btn btn-primary" disabled style="opacity:0.4">ボードに追加</button>
+    </div>
+    <input id="poic-file" type="file" accept=".json,application/json" class="hidden">
+</div>
+
 <div class="controls">
     <div class="flex items-center gap-2 border-r pr-4 border-gray-200">
         <button onclick="zoomAroundCenter(1/1.2)" class="p-1 hover:bg-gray-100 rounded-full w-8 h-8 flex items-center justify-center font-bold text-sm">－</button>
@@ -326,6 +433,7 @@
         <button onclick="resetZoom()" class="text-[10px] text-blue-500 hover:underline px-2">1:1</button>
     </div>
     <span id="card-count" class="text-[10px] text-slate-400 font-bold tracking-wider min-w-[40px]">0 件</span>
+    <button onclick="togglePoicPanel()" class="btn border border-slate-200 hover:bg-slate-50">d-PoIC</button>
     <button onclick="addCard()" class="btn btn-primary">カード追加</button>
     <button onclick="addGroup()" class="btn btn-group">グループ追加</button>
     <button onclick="copyOPML()" class="btn border border-slate-200 hover:bg-slate-50">OPMLコピー</button>
@@ -338,6 +446,8 @@
     const zoomDisplay = document.getElementById('zoom-level');
     const cardCountDisplay = document.getElementById('card-count');
     const STORAGE_KEY = 'cardboard_v12_state';
+    // d-PoICのタイプ色（d-PoIC側の定義に合わせる）
+    const POIC_TYPE_COLORS = { Record: '#3b82f6', Discovery: '#ef4444', GTD: '#22c55e', Reference: '#eab308' };
     
     let state = {
         offsetX: 0,
@@ -546,9 +656,34 @@
         if (node.width) el.style.width = `${node.width}px`;
         if (node.height) el.style.height = `${node.height}px`;
 
+        // d-PoIC由来カードはタイプ色の上枠を付ける
+        if (node.type && POIC_TYPE_COLORS[node.type]) {
+            el.style.borderTop = `4px solid ${POIC_TYPE_COLORS[node.type]}`;
+        }
+
         const titleEl = document.createElement('div');
         titleEl.className = 'card-title';
         titleEl.innerText = node.title;
+
+        // タイプ・タグのメタ行（d-PoIC由来カードのみ）
+        let metaEl = null;
+        if (node.type || (node.stacks && node.stacks.length)) {
+            metaEl = document.createElement('div');
+            metaEl.className = 'card-meta';
+            if (node.type) {
+                const chip = document.createElement('span');
+                chip.className = 'meta-chip type';
+                chip.style.background = POIC_TYPE_COLORS[node.type] || '#64748b';
+                chip.innerText = node.type;
+                metaEl.appendChild(chip);
+            }
+            (node.stacks || []).forEach(s => {
+                const chip = document.createElement('span');
+                chip.className = 'meta-chip';
+                chip.innerText = s;
+                metaEl.appendChild(chip);
+            });
+        }
 
         const bodyEl = document.createElement('div');
         bodyEl.className = 'card-body';
@@ -606,6 +741,7 @@
             el.remove();
             saveState();
             updateCounter();
+            refreshPoicBadges();
         };
 
 		const sendBtn = document.createElement('div');
@@ -620,7 +756,8 @@
         const resizer = document.createElement('div');
         resizer.className = 'resizer';
 
-        el.append(titleEl, bodyEl, sendBtn, del, resizer);
+        if (metaEl) el.append(titleEl, metaEl, bodyEl, sendBtn, del, resizer);
+        else el.append(titleEl, bodyEl, sendBtn, del, resizer);
 
         el.onmousedown = (e) => {
             if (e.target.closest('a') || e.target === del || el.classList.contains('editing')) return;
@@ -880,7 +1017,10 @@
             height: data.height || 120,
             title: data.title || 'タイトル',
             body: data.body || '',
-            groupId: data.groupId || null
+            groupId: data.groupId || null,
+            type: data.type || null,
+            stacks: data.stacks || [],
+            sourceId: data.sourceId || null
         };
         state.nodes.push(node);
         const { titleEl } = renderCard(node);
@@ -986,6 +1126,7 @@
             state.maxZ = 1000; 
             saveState(); 
             updateCounter();
+            refreshPoicBadges();
         }
     }
 
@@ -1101,6 +1242,240 @@
             createCard(x, y, {}, true);
         }
     };
+
+    // ===== d-PoIC連携：カード一覧の取得（読み取り専用） =====
+    // d-PoICと同一オリジンのため、そのIndexedDB (poic_db / poic_store / 'poic-cards') を読む。
+    // 書き込みは一切しない。
+    let poicCards = [];
+    let poicSelected = new Set();
+
+    function poicTime(v) {
+        const t = typeof v === 'number' ? v : Date.parse(v);
+        return isNaN(t) ? 0 : t;
+    }
+    function poicDateLabel(v) {
+        const t = poicTime(v);
+        if (!t) return '';
+        const d = new Date(t);
+        return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`;
+    }
+
+    async function fetchPoicCardsFromIndexedDB() {
+        if (!('indexedDB' in window)) return null;
+        try {
+            if (indexedDB.databases) {
+                const dbs = await indexedDB.databases();
+                if (!dbs.some(d => d.name === 'poic_db')) return null;
+            }
+            const raw = await new Promise((resolve) => {
+                let req;
+                try { req = indexedDB.open('poic_db', 1); } catch (e) { resolve(null); return; }
+                req.onupgradeneeded = () => {
+                    // 通常は既存DBを開くため発火しない。万一新規作成された場合はd-PoICと同じストア構成にする
+                    try { req.result.createObjectStore('poic_store'); } catch (e) {}
+                };
+                req.onsuccess = () => {
+                    const db = req.result;
+                    if (!db.objectStoreNames.contains('poic_store')) { db.close(); resolve(null); return; }
+                    try {
+                        const tx = db.transaction(['poic_store'], 'readonly');
+                        const getReq = tx.objectStore('poic_store').get('poic-cards');
+                        getReq.onsuccess = () => { const v = getReq.result; db.close(); resolve(v ?? null); };
+                        getReq.onerror = () => { db.close(); resolve(null); };
+                    } catch (e) { db.close(); resolve(null); }
+                };
+                req.onerror = () => resolve(null);
+            });
+            if (!raw) return null;
+            const arr = JSON.parse(raw);
+            return Array.isArray(arr) ? arr : null;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function setPoicCards(arr, label) {
+        poicCards = arr
+            .filter(c => c && !c.deleted && !c.isDeleted && c.title !== undefined)
+            .map(c => ({
+                sourceId: c.id,
+                title: c.title || '',
+                body: c.body || '',
+                type: c.type || null,
+                stacks: Array.isArray(c.stacks) ? c.stacks : [],
+                updatedAt: c.updatedAt || c.createdAt || 0
+            }))
+            .sort((a, b) => poicTime(b.updatedAt) - poicTime(a.updatedAt));
+        poicSelected.clear();
+        document.getElementById('poic-count').innerText = `${poicCards.length}枚`;
+        document.getElementById('poic-status').innerText = label;
+        renderPoicList();
+        updatePoicFooter();
+    }
+
+    async function reloadPoicCards() {
+        const status = document.getElementById('poic-status');
+        status.innerText = '読み込み中…';
+        const arr = await fetchPoicCardsFromIndexedDB();
+        if (arr) {
+            setPoicCards(arr, 'このブラウザのd-PoICデータから取得しました');
+        } else if (!poicCards.length) {
+            document.getElementById('poic-list').innerHTML = '';
+            document.getElementById('poic-count').innerText = '';
+            status.innerText = 'このブラウザにd-PoICのデータが見つかりませんでした。d-PoICをこのブラウザで開いたことがあるか確認するか、「JSON読込」からd-PoICのエクスポートJSONを読み込んでください。';
+        } else {
+            status.innerText = '再取得できませんでした（前回のデータを表示しています）';
+        }
+    }
+
+    function onBoardSourceIds() {
+        return new Set(state.nodes.map(n => n.sourceId).filter(Boolean));
+    }
+
+    function renderPoicList() {
+        const list = document.getElementById('poic-list');
+        if (!list) return;
+        const q = (document.getElementById('poic-search').value || '').toLowerCase();
+        const onBoard = onBoardSourceIds();
+        list.innerHTML = '';
+        poicCards
+            .filter(pc => !q || pc.title.toLowerCase().includes(q) || pc.body.toLowerCase().includes(q) || pc.stacks.some(s => String(s).toLowerCase().includes(q)))
+            .forEach(pc => {
+                const isOn = onBoard.has(pc.sourceId);
+                const row = document.createElement('div');
+                row.className = 'poic-item' + (isOn ? ' onboard' : '');
+                row.draggable = true;
+
+                const bar = document.createElement('div');
+                bar.className = 'bar';
+                bar.style.background = POIC_TYPE_COLORS[pc.type] || '#cbd5e1';
+
+                const cb = document.createElement('input');
+                cb.type = 'checkbox';
+                cb.checked = poicSelected.has(pc.sourceId);
+                cb.disabled = isOn;
+                cb.style.marginTop = '2px';
+                cb.onchange = () => {
+                    if (cb.checked) poicSelected.add(pc.sourceId); else poicSelected.delete(pc.sourceId);
+                    updatePoicFooter();
+                };
+
+                const main = document.createElement('div');
+                main.style.flex = '1';
+                main.style.minWidth = '0';
+                const ttl = document.createElement('div');
+                ttl.className = 'ttl';
+                ttl.innerText = pc.title || '(無題)';
+                const sub = document.createElement('div');
+                sub.className = 'sub';
+                const parts = [];
+                if (pc.type) parts.push(pc.type);
+                if (pc.stacks.length) parts.push(pc.stacks.join(' / '));
+                const dl = poicDateLabel(pc.updatedAt);
+                if (dl) parts.push(dl);
+                sub.innerText = parts.join(' ・ ');
+                main.append(ttl, sub);
+
+                row.append(bar, cb, main);
+                if (isOn) {
+                    const badge = document.createElement('span');
+                    badge.className = 'onboard-badge';
+                    badge.innerText = 'ボード上';
+                    row.appendChild(badge);
+                }
+                row.ondragstart = (e) => {
+                    e.dataTransfer.setData('text/poic-card-id', pc.sourceId);
+                    e.dataTransfer.setData('text/plain', pc.sourceId);
+                    e.dataTransfer.effectAllowed = 'copy';
+                };
+                list.appendChild(row);
+            });
+        if (!list.children.length && poicCards.length) {
+            list.innerHTML = '<div class="px-4 py-3 text-xs text-slate-400">条件に合うカードがありません</div>';
+        }
+    }
+
+    function refreshPoicBadges() {
+        if (poicCards.length) renderPoicList();
+    }
+
+    function updatePoicFooter() {
+        document.getElementById('poic-selected-count').innerText = `${poicSelected.size}枚選択中`;
+        const btn = document.getElementById('poic-add-btn');
+        btn.disabled = poicSelected.size === 0;
+        btn.style.opacity = poicSelected.size === 0 ? '0.4' : '1';
+    }
+
+    function addPoicCardToBoard(pc, x, y) {
+        if (state.nodes.some(n => n.sourceId === pc.sourceId)) {
+            showToast('すでにボードにあります');
+            return null;
+        }
+        return createCard(x, y, { title: pc.title, body: pc.body, type: pc.type, stacks: [...pc.stacks], sourceId: pc.sourceId });
+    }
+
+    function addSelectedPoicCards() {
+        const targets = poicCards.filter(pc => poicSelected.has(pc.sourceId) && !state.nodes.some(n => n.sourceId === pc.sourceId));
+        if (!targets.length) { showToast('追加できるカードがありません'); return; }
+        const baseX = (-state.offsetX + window.innerWidth / 2) / state.scale;
+        const baseY = (-state.offsetY + window.innerHeight / 2) / state.scale;
+        targets.forEach((pc, i) => {
+            const col = i % 3;
+            const rowIdx = Math.floor(i / 3);
+            addPoicCardToBoard(pc, baseX - 262 + col * 274, baseY - 132 + rowIdx * 144);
+        });
+        poicSelected.clear();
+        renderPoicList();
+        updatePoicFooter();
+        showToast(`${targets.length}枚をボードに追加しました`);
+    }
+
+    function togglePoicPanel(force) {
+        const panel = document.getElementById('poic-panel');
+        const open = typeof force === 'boolean' ? force : !panel.classList.contains('open');
+        panel.classList.toggle('open', open);
+        if (open && !poicCards.length) reloadPoicCards();
+    }
+
+    container.addEventListener('dragover', (e) => {
+        if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('text/poic-card-id')) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'copy';
+        }
+    });
+    container.addEventListener('drop', (e) => {
+        const sid = e.dataTransfer ? e.dataTransfer.getData('text/poic-card-id') : null;
+        if (!sid) return;
+        e.preventDefault();
+        const pc = poicCards.find(c => c.sourceId === sid);
+        if (!pc) return;
+        const rect = container.getBoundingClientRect();
+        const x = (e.clientX - rect.left - state.offsetX) / state.scale;
+        const y = (e.clientY - rect.top - state.offsetY) / state.scale;
+        if (addPoicCardToBoard(pc, x, y)) {
+            renderPoicList();
+            showToast('ボードに追加しました');
+        }
+    });
+
+    document.getElementById('poic-search').addEventListener('input', renderPoicList);
+    document.getElementById('poic-file').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+            try {
+                const data = JSON.parse(reader.result);
+                const arr = Array.isArray(data) ? data : (data.cards || []);
+                setPoicCards(arr, `JSONファイル「${file.name}」から取得しました`);
+                showToast('JSONを読み込みました');
+            } catch (err) {
+                showToast('JSONの読み込みに失敗しました');
+            }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+    });
 
 	// d-PoICに送る関数
 	function sendToPoIC(card) {
