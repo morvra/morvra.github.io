@@ -11,6 +11,8 @@
             overflow: hidden;
             background-color: #f8fafc;
             font-family: 'Helvetica Neue', Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+            /* 横スワイプ等でブラウザの戻る/進むが発動しないようにする */
+            overscroll-behavior: none;
         }
 
         #canvas-container {
@@ -20,6 +22,7 @@
             cursor: default;
             overflow: hidden;
             touch-action: none;
+            overscroll-behavior: none;
         }
 
         #board {
@@ -34,7 +37,7 @@
         .card {
             position: absolute;
             background: white;
-            border-radius: 8px;
+            border-radius: 0;
             box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
             padding: 10px;
             min-width: 120px;
@@ -363,18 +366,18 @@
             line-height: 0;
         }
         /* カードのタイトル行（タイプアイコン＋タイトル） */
+        /* アイコンはfloatでインラインに置き、タイトルが折り返したら2行目はアイコンの下に回り込む */
         .card-title-row {
-            display: flex;
-            align-items: flex-start;
-            gap: 6px;
+            display: block;
         }
-        .card-title-row .card-title {
-            flex: 1;
-            min-width: 0;
+        .card-title-row::after {
+            content: '';
+            display: block;
+            clear: both;
         }
         .card-type-icon {
-            flex-shrink: 0;
-            margin-top: 1px;
+            float: left;
+            margin: 3px 6px 0 0;
             line-height: 0;
         }
         .card.editing .card-title:empty::before {
@@ -630,6 +633,15 @@
             color: #ef4444;
         }
 
+        /* ツールバーの数値ラベル（%表示・フォントサイズ）をボタンの高さに合わせて縦中央に */
+        #zoom-level, #font-size-val {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 2rem;
+            line-height: 1;
+        }
+
         /* ツールバーのアイコンボタン */
         .btn-icon {
             padding: 7px;
@@ -647,8 +659,8 @@
 </head>
 <body>
 
-<div class="instructions">
-    Wクリック: 追加・編集 / ドラッグ: 移動 / Ctrl+ホイール: ズーム / Ctrl+V: OPML貼付 / N: カード追加 / G: グループ追加 / T: テキスト / L: 一覧 / C: 接続 / A: 矢印 / Ctrl+Z: 元に戻す
+<div class="instructions" id="instructions">
+    Wクリック: 追加・編集 / ドラッグ: 移動 / Ctrl+ホイール: ズーム / Ctrl+V: OPML貼付 / N: カード追加 / G: グループ追加 / T: テキスト / L: 一覧 / C: 接続 / A: 矢印 / Ctrl+Z: 元に戻す / Ctrl+/: ガイド切替
 </div>
 
 <div id="canvas-container">
@@ -972,8 +984,24 @@
     })();
 
     // ショートカットキー（基盤: N / G / Esc）
+    // ガイド表示の切り替え（Ctrl+/）
+    function toggleInstructions() {
+        const el = document.getElementById('instructions');
+        const willHide = el.style.display !== 'none';
+        el.style.display = willHide ? 'none' : '';
+        localStorage.setItem('cardboard_guide_hidden', willHide ? '1' : '');
+    }
+    if (localStorage.getItem('cardboard_guide_hidden')) {
+        document.getElementById('instructions').style.display = 'none';
+    }
+
     window.addEventListener('keydown', (e) => {
         if (e.isComposing) return;
+        if ((e.ctrlKey || e.metaKey) && (e.key === '/' || e.key === '?')) {
+            e.preventDefault();
+            toggleInstructions();
+            return;
+        }
         const active = document.activeElement;
         const isEditing = active && (active.isContentEditable || active.tagName === 'INPUT' || active.tagName === 'TEXTAREA');
         // Undo/Redo（編集中はブラウザ標準のテキストUndoを優先）
