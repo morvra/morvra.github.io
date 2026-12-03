@@ -74,7 +74,6 @@
             border-bottom: 1px solid #f1f5f9;
             padding-bottom: 3px;
             outline: none;
-            padding-right: 20px;
             word-break: break-all;
             white-space: pre-wrap;
             flex-shrink: 0;
@@ -367,10 +366,6 @@
 		    transition: all 0.2s;
 		}
 		.card:hover .collapse-btn {
-		    opacity: 1;
-		}
-		/* 折りたたみ中は展開できることが分かるよう常時表示 */
-		.card.collapsed .collapse-btn {
 		    opacity: 1;
 		}
 		.collapse-btn .ic-collapse, .collapse-btn .ic-expand {
@@ -1376,6 +1371,9 @@
         el.classList.toggle('collapsed', !!node.collapsed);
         const collapseBtn = el.querySelector('.collapse-btn');
         if (collapseBtn) collapseBtn.title = node.collapsed ? '本文を表示' : 'タイトルのみに折りたたむ';
+        // 折りたたみ中はタグ（メタ情報）も隠す
+        const metaEl = el.querySelector('.card-meta');
+        if (metaEl) metaEl.style.display = node.collapsed ? 'none' : '';
         if (compact) {
             el.style.height = '';
             if (!hasBody) {
