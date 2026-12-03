@@ -378,8 +378,12 @@
             color: #0f172a;
             display: flex;
             align-items: center;
-            gap: 8px;
+            flex-wrap: wrap;
+            gap: 2px 8px;
             min-width: 0;
+        }
+        .panel-title-text {
+            white-space: nowrap;
         }
         .panel-count {
             font-size: 0.68rem;
@@ -867,7 +871,7 @@
 
 <div id="board-panel" class="side-panel">
     <div class="panel-header">
-        <div class="panel-title">ボード内一覧 <span id="board-list-count" class="panel-count"></span></div>
+        <div class="panel-title"><span class="panel-title-text">ボード内一覧</span> <span id="board-list-count" class="panel-count"></span></div>
         <button onclick="toggleBoardPanel(false)" class="panel-close" title="閉じる"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
     </div>
     <div id="board-list" class="panel-list"></div>
@@ -875,7 +879,7 @@
 
 <div id="poic-panel" class="side-panel">
     <div class="panel-header">
-        <div class="panel-title">d-PoICカード <span id="poic-count" class="panel-count-pill"></span></div>
+        <div class="panel-title"><span class="panel-title-text">d-PoICカード</span> <span id="poic-count" class="panel-count-pill"></span></div>
         <div class="panel-actions">
             <button onclick="reloadPoicCards()" class="panel-icon-btn" title="再読み込み"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></button>
             <button onclick="document.getElementById('poic-file').click()" class="panel-icon-btn" title="JSON読込"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg></button>
