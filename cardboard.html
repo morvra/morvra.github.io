@@ -418,8 +418,6 @@
             font-weight: 600;
             color: #1e293b;
             padding: 4px 8px;
-            white-space: pre-wrap;
-            word-break: break-all;
             cursor: move;
             user-select: none;
             border: 1px solid transparent;
@@ -438,6 +436,19 @@
         }
         .free-text .text-content {
             outline: none;
+            display: block;
+            /* 既定は改行しない: 最も長い行に合わせて箱が広がる（Boardflowy方式） */
+            white-space: pre;
+            word-break: normal;
+            min-width: 10px;
+        }
+        /* 幅が指定されたテキストだけ、その幅で折り返す */
+        .free-text.has-width .text-content {
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        .free-text:hover .resizer {
+            opacity: 1;
         }
         .free-text .delete-btn {
             top: -9px;
@@ -596,6 +607,8 @@
     let draggingGroupCards = []; // ドラッグ開始時にグループに含まれていたカード
     let resizingNode = null;
     let resizingElement = null;
+    let resizingText = null;
+    let resizingTextEl = null;
     let dragStartX, dragStartY;
     let resizeStartW, resizeStartH;
     let edgeScrollInterval = null;
@@ -908,7 +921,10 @@
         bodyEl.onblur = () => endEdit(bodyEl);
 
         titleEl.onkeydown = (e) => {
-            if (e.key === 'Enter') {
+            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+                e.preventDefault();
+                titleEl.blur();
+            } else if (e.key === 'Enter') {
                 e.preventDefault();
                 endEdit(titleEl);
                 startEdit(bodyEl);
@@ -916,6 +932,13 @@
                 e.preventDefault();
                 endEdit(titleEl);
                 startEdit(bodyEl);
+            }
+        };
+
+        bodyEl.onkeydown = (e) => {
+            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+                e.preventDefault();
+                bodyEl.blur();
             }
         };
 
@@ -1128,6 +1151,13 @@
             
             dragStartX = e.clientX; dragStartY = e.clientY;
             checkEdgeScroll(e.clientX, e.clientY);
+        } else if (resizingText) {
+            // 自由テキストは幅だけ変える（高さは内容に追随）
+            const dw = (e.clientX - dragStartX) / state.scale;
+            const newW = Math.max(40, resizeStartW + dw);
+            resizingText.width = newW;
+            resizingTextEl.style.width = `${newW}px`;
+            resizingTextEl.classList.add('has-width');
         } else if (resizingNode) {
             const dw = (e.clientX - dragStartX) / state.scale;
             const dh = (e.clientY - dragStartY) / state.scale;
@@ -1175,12 +1205,14 @@
             });
         }
         
-        if (draggingNode || resizingNode) saveState();
+        if (draggingNode || resizingNode || resizingText) saveState();
         draggingNode = null; 
         draggingGroup = null;
         draggingGroupCards = [];
         resizingNode = null;
         resizingElement = null;
+        resizingText = null;
+        resizingTextEl = null;
         stopEdgeScroll();
     };
 
@@ -1468,11 +1500,23 @@
         el.style.left = `${t.x}px`;
         el.style.top = `${t.y}px`;
         el.style.zIndex = t.z || 1000;
+        if (t.width) {
+            el.style.width = `${t.width}px`;
+            el.classList.add('has-width');
+        }
 
         const span = document.createElement('span');
         span.className = 'text-content';
         span.innerText = t.text;
         span.onblur = () => endTextEdit(span, t);
+        span.onkeydown = (e) => {
+            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+                e.preventDefault();
+                span.blur();
+            } else if (e.key === 'Escape') {
+                span.blur();
+            }
+        };
 
         const del = document.createElement('div');
         del.className = 'delete-btn';
@@ -1485,7 +1529,10 @@
             renderBoardList();
         };
 
-        el.append(span, del);
+        const resizer = document.createElement('div');
+        resizer.className = 'resizer';
+
+        el.append(span, del, resizer);
 
         el.ondblclick = (e) => {
             e.stopPropagation();
@@ -1494,6 +1541,16 @@
 
         el.onmousedown = (e) => {
             if (e.target === del || el.classList.contains('editing')) return;
+            if (e.target === resizer) {
+                resizingText = t;
+                resizingTextEl = el;
+                if (!t.width) t.width = el.offsetWidth;
+                resizeStartW = t.width;
+                dragStartX = e.clientX;
+                e.preventDefault();
+                e.stopPropagation();
+                return;
+            }
             state.maxZ++;
             t.z = state.maxZ;
             el.style.zIndex = t.z;
@@ -1547,11 +1604,11 @@
     function toggleBoardPanel(force) {
         const panel = document.getElementById('board-panel');
         const open = typeof force === 'boolean' ? force : !panel.classList.contains('open');
+        panel.classList.toggle('open', open);
         if (open) {
             togglePoicPanel(false);
             renderBoardList();
         }
-        panel.classList.toggle('open', open);
     }
 
     function renderBoardList() {
