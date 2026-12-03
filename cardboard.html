@@ -876,6 +876,7 @@
 
     let isPanning = false; let panStartX, panStartY;
     container.onmousedown = (e) => {
+        if (arrowDrawMode) return; // 矢印描画中はパンを始めない（描画の座標計算がずれるため）
         if (e.target === container && e.button === 0) {
             isPanning = true; panStartX = e.clientX; panStartY = e.clientY;
             container.style.cursor = 'grabbing';
@@ -2085,8 +2086,7 @@
     function selectConn(id) {
         selectedConnId = id;
         selectedArrowId = null;
-        renderConnections();
-        renderArrows();
+        updateLinkSelectionDom();
     }
 
     function toggleConnectMode(force) {
@@ -2162,39 +2162,67 @@
                 makeLabelEls(g, arr.label, (arr.x1 + arr.x2) / 2, (arr.y1 + arr.y2) / 2, onSelect, onEdit);
             }
 
-            if (isSel) {
-                [['start', arr.x1, arr.y1], ['end', arr.x2, arr.y2]].forEach(([which, hx, hy]) => {
-                    const h = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-                    h.setAttribute('cx', hx);
-                    h.setAttribute('cy', hy);
-                    h.setAttribute('r', 3 + 6 / state.scale);
-                    h.setAttribute('class', 'arrow-handle');
-                    h.addEventListener('mousedown', (e) => {
-                        if (e.button !== 0) return;
-                        e.stopPropagation();
-                        e.preventDefault();
-                        arrowDrag = { arr: arr, which: which };
-                    });
-                    g.appendChild(h);
-                });
-            }
+            if (isSel) appendArrowHandles(g, arr);
             connSvg.appendChild(g);
+        });
+    }
+
+    function appendArrowHandles(g, arr) {
+        [['start', arr.x1, arr.y1], ['end', arr.x2, arr.y2]].forEach(([which, hx, hy]) => {
+            const h = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            h.setAttribute('cx', hx);
+            h.setAttribute('cy', hy);
+            h.setAttribute('r', 3 + 6 / state.scale);
+            h.setAttribute('class', 'arrow-handle');
+            h.addEventListener('mousedown', (e) => {
+                if (e.button !== 0) return;
+                e.stopPropagation();
+                e.preventDefault();
+                arrowDrag = { arr: arr, which: which };
+            });
+            g.appendChild(h);
+        });
+    }
+
+    // 選択状態の見た目だけをDOMに反映する（要素を作り直すとダブルクリックが壊れるため）
+    function updateLinkSelectionDom() {
+        connSvg.querySelectorAll('g[data-conn]').forEach(g => {
+            const conn = state.connections.find(c => c.id === g.getAttribute('data-conn'));
+            if (!conn) return;
+            const path = g.querySelector('.conn-path');
+            const isSel = selectedConnId === conn.id;
+            path.classList.toggle('selected', isSel);
+            path.removeAttribute('marker-end');
+            path.removeAttribute('marker-start');
+            path.removeAttribute('stroke-dasharray');
+            applyLinkTypeAttrs(path, conn.type || 'line', isSel);
+        });
+        connSvg.querySelectorAll('g[data-arrow]').forEach(g => {
+            const arr = state.arrows.find(a => a.id === g.getAttribute('data-arrow'));
+            if (!arr) return;
+            const line = g.querySelector('.conn-path');
+            const isSel = selectedArrowId === arr.id;
+            line.classList.toggle('selected', isSel);
+            line.removeAttribute('marker-end');
+            line.removeAttribute('marker-start');
+            line.removeAttribute('stroke-dasharray');
+            applyLinkTypeAttrs(line, arr.type || 'arrow', isSel);
+            g.querySelectorAll('.arrow-handle').forEach(h => h.remove());
+            if (isSel) appendArrowHandles(g, arr);
         });
     }
 
     function selectArrow(id) {
         selectedArrowId = id;
         selectedConnId = null;
-        renderArrows();
-        renderConnections();
+        updateLinkSelectionDom();
     }
 
     function clearLinkSelection() {
         if (selectedConnId === null && selectedArrowId === null) return;
         selectedConnId = null;
         selectedArrowId = null;
-        renderConnections();
-        renderArrows();
+        updateLinkSelectionDom();
     }
 
     function deleteSelectedLink() {
