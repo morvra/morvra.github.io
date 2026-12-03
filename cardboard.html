@@ -324,7 +324,7 @@
 		.send-poic-btn {
 		    position: absolute;
 		    top: 6px;
-		    right: 28px;
+		    right: 50px;
 		    width: 18px;
 		    height: 18px;
 		    background: #fff;
@@ -344,6 +344,46 @@
 		}
 		.card:hover .send-poic-btn {
 		    opacity: 1;
+		}
+
+		/* 折りたたみボタン（送信ボタンと削除ボタンの間） */
+		.collapse-btn {
+		    position: absolute;
+		    top: 6px;
+		    right: 28px;
+		    width: 18px;
+		    height: 18px;
+		    background: #fff;
+		    color: #64748b;
+		    border-radius: 4px;
+		    display: flex;
+		    align-items: center;
+		    justify-content: center;
+		    cursor: pointer;
+		    opacity: 0;
+		    z-index: 30;
+		    border: 1px solid #e2e8f0;
+		    pointer-events: auto;
+		    transition: all 0.2s;
+		}
+		.card:hover .collapse-btn {
+		    opacity: 1;
+		}
+		/* 折りたたみ中は展開できることが分かるよう常時表示 */
+		.card.collapsed .collapse-btn {
+		    opacity: 1;
+		}
+		.collapse-btn .ic-collapse, .collapse-btn .ic-expand {
+		    line-height: 0;
+		}
+		.collapse-btn .ic-expand {
+		    display: none;
+		}
+		.card.collapsed .collapse-btn .ic-expand {
+		    display: block;
+		}
+		.card.collapsed .collapse-btn .ic-collapse {
+		    display: none;
 		}
 
         /* d-PoICカードのメタ情報（タイプ・タグ） */
@@ -871,7 +911,7 @@
 <body>
 
 <div class="instructions" id="instructions">
-    Wクリック: 追加・編集 / ドラッグ: 移動 / Ctrl+ホイール: ズーム / Ctrl+V: OPML貼付 / N: カード追加 / G: グループ追加 / T: テキスト / L: 一覧 / C: 接続 / A: 矢印 / Ctrl+Z: 元に戻す / Ctrl+/: ガイド切替
+    Wクリック: 追加・編集 / ドラッグ: 移動 / Ctrl+ホイール: ズーム / Ctrl+V: OPML貼付 / N: カード追加 / G: グループ追加 / T: テキスト / L: 一覧 / D: d-PoIC / C: 接続 / A: 矢印 / Ctrl+Z: 元に戻す / Ctrl+/: ガイド切替
 </div>
 
 <div id="canvas-container">
@@ -939,7 +979,7 @@
         <button onclick="changeFontSize(1)" title="文字を大きく" class="p-1 hover:bg-gray-100 rounded-full w-8 h-8 flex items-center justify-center text-slate-600"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 9 6l5 14"/><path d="M6.2 15h5.6"/><line x1="19.5" x2="19.5" y1="15.5" y2="20.5"/><line x1="17" x2="22" y1="18" y2="18"/></svg></button>
     </div>
     <span id="card-count" class="text-[10px] text-slate-400 font-bold tracking-wider min-w-[40px]">0 件</span>
-    <button onclick="togglePoicPanel()" title="d-PoICカード" class="btn btn-icon border border-slate-200 hover:bg-slate-50"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg></button>
+    <button onclick="togglePoicPanel()" title="d-PoICカード (D)" class="btn btn-icon border border-slate-200 hover:bg-slate-50"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg></button>
     <button onclick="toggleBoardPanel()" title="ボード内一覧 (L)" class="btn btn-icon border border-slate-200 hover:bg-slate-50"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></svg></button>
     <button id="conn-btn" onclick="toggleConnectMode()" title="接続モード (C)" class="btn btn-icon border border-slate-200 hover:bg-slate-50"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="19" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><path d="M5 16.5v-3A3.5 3.5 0 0 1 8.5 10H13a3.5 3.5 0 0 0 3.5-3.5v-1"/></svg></button>
     <button id="arrow-btn" onclick="toggleArrowDraw()" title="自由矢印を描く (A)" class="btn btn-icon border border-slate-200 hover:bg-slate-50"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 5h6v6"/><path d="M19 5 5 19"/></svg></button>
@@ -1246,6 +1286,9 @@
         } else if (e.key === 'l' || e.key === 'L') {
             e.preventDefault();
             toggleBoardPanel();
+        } else if (e.key === 'd' || e.key === 'D') {
+            e.preventDefault();
+            togglePoicPanel();
         } else if (e.key === 'c' || e.key === 'C') {
             e.preventDefault();
             toggleConnectMode();
@@ -1299,6 +1342,7 @@
             if (el.style.display === 'none') {
                 el.style.display = '';
                 card.classList.remove('title-only');
+                card.classList.remove('collapsed');
             }
             const cardId = card.id;
             const node = state.nodes.find(n => n.id === cardId);
@@ -1319,20 +1363,26 @@
         // 全選択はしない（カーソルは自然にクリック位置に来る）
     }
 
-    // 本文のないカードは本文エリアを隠して小さく表示する
+    // 本文のないカードと、折りたたまれたカードは本文エリアを隠して小さく表示する
     // リサイズ中・本文編集中だけ一時的に出し、本文が書かれなければ小型に戻る
     // ※node.heightは全カードに既定値(120)が入るので高さ判定には使わない
     function applyCardBodyVisibility(el, node) {
         const bodyEl = el.querySelector('.card-body');
         if (!bodyEl) return;
         const hasBody = !!(node.body || '').trim();
-        bodyEl.style.display = hasBody ? '' : 'none';
-        el.classList.toggle('title-only', !hasBody);
-        if (!hasBody) {
-            // 小型表示：既定の高さを外し、リサイズ状態も解除してタイトルなりの高さにする
+        const compact = !hasBody || !!node.collapsed;
+        bodyEl.style.display = compact ? 'none' : '';
+        el.classList.toggle('title-only', compact);
+        el.classList.toggle('collapsed', !!node.collapsed);
+        const collapseBtn = el.querySelector('.collapse-btn');
+        if (collapseBtn) collapseBtn.title = node.collapsed ? '本文を表示' : 'タイトルのみに折りたたむ';
+        if (compact) {
             el.style.height = '';
-            el.classList.remove('resized');
-            node.resized = false;
+            if (!hasBody) {
+                // 小型表示：既定の高さを外し、リサイズ状態も解除してタイトルなりの高さにする
+                el.classList.remove('resized');
+                node.resized = false;
+            }
         } else if (node.height) {
             el.style.height = `${node.height}px`;
         }
@@ -1361,6 +1411,8 @@
             } else {
                 // 生のテキストを保存
                 node.body = el.innerText;
+                // 本文が書かれたら折りたたみは解除する
+                if (node.body.trim()) node.collapsed = false;
                 // プレビュー表示に変換
                 el.innerHTML = linkify(node.body);
                 // 編集前の高さを復元し、min-heightをクリア
@@ -1517,15 +1569,25 @@
 		        sendToPoIC(node);
 		};
 
+        const collapseBtn = document.createElement('div');
+        collapseBtn.className = 'collapse-btn';
+        collapseBtn.innerHTML = '<span class="ic-collapse"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg></span><span class="ic-expand"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>';
+        collapseBtn.onclick = (e) => {
+            e.stopPropagation();
+            node.collapsed = !node.collapsed;
+            applyCardBodyVisibility(el, node);
+            saveState();
+        };
+
         const resizer = document.createElement('div');
         resizer.className = 'resizer';
 
-        if (metaEl) el.append(titleRow, metaEl, bodyEl, sendBtn, del, resizer);
-        else el.append(titleRow, bodyEl, sendBtn, del, resizer);
+        if (metaEl) el.append(titleRow, metaEl, bodyEl, sendBtn, collapseBtn, del, resizer);
+        else el.append(titleRow, bodyEl, sendBtn, collapseBtn, del, resizer);
 
         el.onmousedown = (e) => {
-            if (connectMode && e.target !== del && e.target !== sendBtn) { e.stopPropagation(); handleConnectClick(node.id, el); return; }
-            if (e.target.closest('a') || e.target === del || el.classList.contains('editing')) return;
+            if (connectMode && e.target !== del && e.target !== sendBtn && !e.target.closest('.collapse-btn')) { e.stopPropagation(); handleConnectClick(node.id, el); return; }
+            if (e.target.closest('a') || e.target === del || e.target.closest('.collapse-btn') || el.classList.contains('editing')) return;
             
             state.maxZ++;
             node.z = state.maxZ;
@@ -1724,10 +1786,12 @@
                 } else {
                     resizingElement.classList.remove('has-overflow');
                 }
-                // タイトルのみのカードは、リサイズを始めたら本文エリアを出す
-                if (bodyEl && !(resizingNode.body || '').trim()) {
+                // タイトルのみのカードや折りたたまれたカードは、リサイズを始めたら本文エリアを出す
+                if (bodyEl && (!(resizingNode.body || '').trim() || resizingNode.collapsed)) {
+                    resizingNode.collapsed = false;
                     bodyEl.style.display = '';
                     resizingElement.classList.remove('title-only');
+                    resizingElement.classList.remove('collapsed');
                 }
             }
         }
@@ -1820,7 +1884,8 @@
             isNew: (autoEdit && !data.title) ? true : undefined,
             type: data.type || null,
             stacks: data.stacks || [],
-            sourceId: data.sourceId || null
+            sourceId: data.sourceId || null,
+            collapsed: data.collapsed || false
         };
         state.nodes.push(node);
         const { titleEl } = renderCard(node);
