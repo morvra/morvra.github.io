@@ -1111,14 +1111,21 @@
         // 全選択はしない（カーソルは自然にクリック位置に来る）
     }
 
-    // 本文のないカードは本文エリアを隠して小さく表示する（リサイズで高さが付いたら出す）
+    // 本文のないカードは本文エリアを隠して小さく表示する（リサイズ済みなら出す）
+    // ※node.heightは全カードに既定値(120)が入るので、広げた判定にはnode.resizedを使う
     function applyCardBodyVisibility(el, node) {
         const bodyEl = el.querySelector('.card-body');
         if (!bodyEl) return;
         const hasBody = !!(node.body || '').trim();
-        const expanded = !!node.height;
+        const expanded = !!node.resized;
         bodyEl.style.display = (hasBody || expanded) ? '' : 'none';
         el.classList.toggle('title-only', !hasBody && !expanded);
+        if (!hasBody && !expanded) {
+            // 小型表示のときは既定の高さを外し、タイトルなりの高さにする
+            el.style.height = '';
+        } else if (node.height) {
+            el.style.height = `${node.height}px`;
+        }
     }
 
     function endEdit(el) {
@@ -1493,8 +1500,11 @@
                 } else {
                     resizingElement.classList.remove('has-overflow');
                 }
-                // タイトルのみのカードは、リサイズで高さが付けば本文エリアを出す
-                applyCardBodyVisibility(resizingElement, resizingNode);
+                // タイトルのみのカードは、リサイズを始めたら本文エリアを出す
+                if (bodyEl && !(resizingNode.body || '').trim()) {
+                    bodyEl.style.display = '';
+                    resizingElement.classList.remove('title-only');
+                }
             }
         }
         // ドラッグ・リサイズ中は接続線を追随させる
