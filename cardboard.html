@@ -882,7 +882,7 @@
         <div class="panel-title"><span class="panel-title-text">d-PoICカード</span> <span id="poic-count" class="panel-count-pill"></span></div>
         <div class="panel-actions">
             <button onclick="reloadPoicCards()" class="panel-icon-btn" title="再読み込み"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></button>
-            <button onclick="document.getElementById('poic-file').click()" class="panel-icon-btn" title="JSON読込"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg></button>
+            <button onclick="document.getElementById('poic-file').click()" class="panel-icon-btn" title="JSON読込"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg></button>
             <button onclick="togglePoicPanel(false)" class="panel-close" title="閉じる"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
         </div>
     </div>
@@ -933,6 +933,9 @@
     const STORAGE_KEY = 'cardboard_v12_state';
     // d-PoICのタイプ色（d-PoIC側の定義に合わせる）
     const POIC_TYPE_COLORS = { Record: '#3b82f6', Discovery: '#ef4444', GTD: '#22c55e', Reference: '#eab308' };
+    // d-PoICから取り込むカードの既定サイズ（通常の新規カード 250x120 より大きめ）
+    const POIC_CARD_W = 340;
+    const POIC_CARD_H = 200;
     // d-PoICのタイプアイコン（lucide: Record=FileText / Discovery=Lightbulb / GTD=CheckSquare / Reference=BookOpen）
     const POIC_TYPE_ICON_PATHS = {
         Record: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
@@ -1819,12 +1822,23 @@
         return group;
     }
 
+    // 連続作成で同じ位置に重なって見えなくならないよう、近い位置に要素があれば右下にずらす
+    function findSpawnPos(x, y, items) {
+        for (let i = 0; i < 12; i++) {
+            const collides = items.some(n => Math.abs(n.x - x) < 12 && Math.abs(n.y - y) < 12);
+            if (!collides) break;
+            x += 28; y += 28;
+        }
+        return [x, y];
+    }
     function addCard() {
-        createCard((-state.offsetX + window.innerWidth/2 - 80)/state.scale, (-state.offsetY + window.innerHeight/2 - 30)/state.scale, {}, true);
+        const [x, y] = findSpawnPos((-state.offsetX + window.innerWidth/2 - 80)/state.scale, (-state.offsetY + window.innerHeight/2 - 30)/state.scale, state.nodes);
+        createCard(x, y, {}, true);
     }
 
     function addGroup() {
-        createGroup((-state.offsetX + window.innerWidth/2 - 150)/state.scale, (-state.offsetY + window.innerHeight/2 - 100)/state.scale, {}, true);
+        const [x, y] = findSpawnPos((-state.offsetX + window.innerWidth/2 - 150)/state.scale, (-state.offsetY + window.innerHeight/2 - 100)/state.scale, state.groups);
+        createGroup(x, y, {}, true);
     }
 
     window.addEventListener('paste', (e) => {
@@ -2825,7 +2839,7 @@
         }
         // 内部リンク記法 [[...]] は素のテキストにして取り込む
         const plainBody = (pc.body || '').replace(/\[\[([^\]]+)\]\]/g, '$1');
-        return createCard(x, y, { title: pc.title, body: plainBody, type: pc.type, stacks: [...pc.stacks], sourceId: pc.sourceId });
+        return createCard(x, y, { title: pc.title, body: plainBody, type: pc.type, stacks: [...pc.stacks], sourceId: pc.sourceId, width: POIC_CARD_W, height: POIC_CARD_H });
     }
 
     function addSelectedPoicCards() {
@@ -2836,7 +2850,7 @@
         targets.forEach((pc, i) => {
             const col = i % 3;
             const rowIdx = Math.floor(i / 3);
-            addPoicCardToBoard(pc, baseX - 262 + col * 274, baseY - 132 + rowIdx * 144);
+            addPoicCardToBoard(pc, baseX - (POIC_CARD_W * 3 + 48) / 2 + col * (POIC_CARD_W + 24), baseY - POIC_CARD_H / 2 + rowIdx * (POIC_CARD_H + 24));
         });
         poicSelected.clear();
         renderPoicList();
