@@ -4,7 +4,7 @@
         <title>morvra lists</title>
         <link>https://morvra.github.io/</link>
         <description>morvraが何でも書く場所</description>
-        <lastBuildDate>Sun, 06 Dec 2026 04:35:13 GMT</lastBuildDate>
+        <lastBuildDate>Sun, 06 Dec 2026 18:34:37 GMT</lastBuildDate>
         <language>ja-jp</language>
         <item>
           <title>2026年12月1日のニュース</title>
@@ -1480,6 +1480,13 @@
 </ol></div>]]></description>
           <pubDate>Tue, 17 Nov 2026 00:00:00 GMT</pubDate>
           <guid isPermaLink="true">https://morvra.github.io/articles/d6b8688c-c839-48f7-96b5-51a7e53ec08d.html</guid>
+        </item>
+        <item>
+          <title>シャドバのランクマでAIがうんぬん</title>
+          <link>https://morvra.github.io/articles/01aee2c7-6d9a-4da3-9b13-f65712b9813e.html</link>
+          <description><![CDATA[<ul><li>AIがCRランキングで4クラス1位取ったらしくXで話題になってたので雑感。</li><li>仕組みや取り組みも本人が軽く解説してた → <a href="https://x.com/egg_plant_ice/status/2129196371173573012" target="_blank">https://x.com/egg_plant_ice/status/2129196371173573012</a><ul><li>規約違反ではあると思う</li><li>できるならやる人はでてくる</li><li>他にもいるだろう</li><li>取り組み自体の面白みはわかる</li><li>完璧なプレイヤーはできるのか？とか</li><li>完璧なプレイヤーはこの場面どうする？って私も知りたい</li><li>定石が破壊されたり再評価されたりとかも見てみたい</li></ul></li><li>公式も声明をだして現在は対応を協議中とのこと。</li><li>まぁいつか来ることだったよね</li><li>AIに画面を見せて判断させるだけで操作は人がやればいいので完璧な対策は難しい</li><li>オンライン大会はなかなか厳しそう<ul><li>競技に関しては変わらざるを得ない</li></ul></li><li>4クラス1位とれたってことでEPIC~ULTIMATEでスタックする自分ではAI相手だとレートは上げられないだろう</li><li>最上位層なら勝負になるだろうし、なんなら構築含めたら勝ち越せそうではある</li><li>自分でも勝ったり負けたりはできるだろうけども。。<ul><li>完全情報ゲームではない</li><li>アーキタイプの相性もある</li><li>引きや先後の運要素も大きい</li></ul></li><li>AIは常に最適解な動きしてくるわけで、どうしても負けこんでいく</li><li>あと相手してるのがAIだと思うと萎える気持ちもわかる</li><li>今後はAIの考える最善手に近づけることが上達の正道になっていくのか？<ul><li>将棋等はAIに学ぶのが前提になってるけど、シャドバの最前線もそうなる？</li><li>構築もできるよね。カードプールも狭いしたくさん回せば良いわけで。</li></ul></li><li>DCGのオンライン対人戦は今後AIありきになるか、抗うのか、</li><li>AI不使用でやる別枠を設ける？それ意味ある？</li><li>ランクマはAIありきで考えないとだめ？いずれ機能に組み込む？<ul><li>ゼノンザードってあったよね。最初に少しやってあまり触らなくなっていったなぁ。AIのせいってわけではなく単に飽きたのかな？なんならAIは売りのひとつだったし。</li></ul></li><li>個人的には最初はそれはそれで面白いかもと思うけど、結局AIに従って操作するだけになってやらなくなりそう</li><li>AIに抗ってどれだけCR上げれるかとかAIに近づいて上達できるかって遊び方はおもいつく</li><li>でも対人戦だからやってる面もあるからなぁ<ul><li>BOTかそうじゃないか考えながらプレイしたくない。慣れてないだけか？</li><li>BOTでも勝ったら嬉しそうではあるｗｗ</li></ul></li><li>AIが発達してるであろう将棋や麻雀のオンライン対戦が廃れてないことを考えるとそこまで重大事項でもないのか？？？</li><li>以下の記事も読んだ。<ul><li><a href="https://note.com/pure_swan4615/n/n5eaf59eb175d" target="_blank">デジタルカードゲームの終焉 — コーディングエージェントが壊したオンライン対戦の大前提｜はぐりん</a></li><li><a href="https://note.com/silentslayer/n/ndbe2346b393c" target="_blank">CCGにおけるAIの発展と、それに伴う社会的コスト｜silentslayer</a></li></ul></li><li>---</li><li>とりあえず公式からの声明待ちだな。</li></ul>]]></description>
+          <pubDate>Sun, 06 Dec 2026 00:00:00 GMT</pubDate>
+          <guid isPermaLink="true">https://morvra.github.io/articles/01aee2c7-6d9a-4da3-9b13-f65712b9813e.html</guid>
         </item>
         <item>
           <title>恙無くってたまに使うけど「恙」って何？</title>
