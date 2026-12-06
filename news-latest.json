@@ -1,35 +1,37 @@
 {
-	"date": "2026-12-01",
+	"date": "2026-12-06",
 	"news": [
 		{
-			"id": "6371925c-9b94-4bbb-adb2-4b1189638335",
-			"title": "【公式】Pokémon Special Music Video「エバーグリーン」| Official髭男dism - YouTube",
-			"url": "https://www.youtube.com/watch?v=wGbzuPMRGGU",
-			"date": "2026-12-01",
-			"tags": [
-				"音楽"
-			],
-			"comment": "<div class=\"news-comment\"><p>✌</p></div>"
+			"id": "9011815f-96e6-4025-a1fa-698b19ebae54",
+			"title": "【年末年始SP①】「なんでいなくなったんだよ！」浅すぎる論客が高野に涙の訴え【浅生】 - YouTube",
+			"url": "https://www.youtube.com/watch?v=rBJwvPKtl9o",
+			"date": "2026-12-06",
+			"tags": [],
+			"comment": "<div class=\"news-comment\"><p>深夜番組が長尺特番になった際の冒頭の番組紹介的な雰囲気</p></div>"
 		},
 		{
-			"id": "ffff3b0e-8467-47f8-b7aa-4bdad33eeed3",
-			"title": "Museの異常な愛情 または私は如何にして心配するのを止めてAIに管理されるようになったか - 脳髄にアイスピック",
-			"url": "https://lobotomy.hatenadiary.org/entry/2026/12/01/083549",
-			"date": "2026-12-01",
-			"tags": [
-				"ai"
-			],
-			"comment": "<div class=\"news-comment\"><p>共感しつつ(???)笑った。アバターがあることで依存性高まってそう。</p></div>"
+			"id": "c490b2da-8392-4e3a-af20-38ca0ee10636",
+			"title": "何も書かないよりは何かを書いたほうが良い | KYP.JP",
+			"url": "https://kyp.jp/posts/0611/",
+			"date": "2026-12-06",
+			"tags": [],
+			"comment": ""
 		},
 		{
-			"id": "5a9d726a-7d00-4aca-bd5e-c77942ce074f",
-			"title": "AIにキャラクター性は必要か | milktya.net",
-			"url": "https://milktya.net/blog/261101_ais-persona/",
-			"date": "2026-12-01",
-			"tags": [
-				"ai"
-			],
-			"comment": "<div class=\"news-comment\"><p>これについてMuseと話したらいつの間にか加速主義の解説をしてもらっていた。</p></div>"
+			"id": "9847cb5a-6aa3-46d3-8c42-de267b823cda",
+			"title": "なぜ女児向け変身ヒロインは顔を晒し、男児向け変身ヒーローは仮面で覆うのか―「わたしじゃないわたし」の肯定｜どらすと／門倉整理",
+			"url": "https://note.com/dorasuto/n/n3114baad60f5",
+			"date": "2026-12-06",
+			"tags": [],
+			"comment": "<div class=\"news-comment\"><p>\"男児向け変身ヒーローは日本の古典的な「忍者」の子孫であり、女児向け変身ヒロインはアメリカ由来の「魔女」の子孫である。\"</p><p>面白かった。ブコメでは特撮とアニメの差が大きいだろうと指摘あり。とはいえヒーローものの「人知れず」要素はアニメでも多いイメージあるけどな。</p></div>"
+		},
+		{
+			"id": "d735b06a-7e87-413b-9996-d668c26f458f",
+			"title": "THE MANZAI、検索ちゃん、漫才工房、タイタンライブ！とにかく漫才頑張る！ - YouTube",
+			"url": "https://www.youtube.com/watch?v=40yiU8SCnxI",
+			"date": "2026-12-06",
+			"tags": [],
+			"comment": "<div class=\"news-comment\"><p>しんみと弁論の連呼笑ったｗｗ</p></div>"
 		}
 	]
 }
