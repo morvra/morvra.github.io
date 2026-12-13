@@ -6,15 +6,33 @@
 <meta name="robots" content="noindex">
 <title></title>
 <style>
-  body { font-family: sans-serif; background: #faf7f0; color: #666;
+  body { font-family: sans-serif; background: #fff; color: #666;
          display: flex; flex-direction: column; align-items: center;
          justify-content: center; min-height: 100vh; margin: 0; gap: 16px; }
+  .spinner { width: 36px; height: 36px; position: relative;
+             animation: spin 1s linear infinite; }
+  .spinner span { position: absolute; left: 50%; top: 50%;
+                  width: 6px; height: 6px; margin: -3px 0 0 -3px;
+                  border-radius: 50%; background: #999; }
+  .spinner span:nth-child(1) { transform: rotate(0deg)   translateY(-14px); opacity: 1; }
+  .spinner span:nth-child(2) { transform: rotate(45deg)  translateY(-14px); opacity: .85; }
+  .spinner span:nth-child(3) { transform: rotate(90deg)  translateY(-14px); opacity: .7; }
+  .spinner span:nth-child(4) { transform: rotate(135deg) translateY(-14px); opacity: .55; }
+  .spinner span:nth-child(5) { transform: rotate(180deg) translateY(-14px); opacity: .45; }
+  .spinner span:nth-child(6) { transform: rotate(225deg) translateY(-14px); opacity: .35; }
+  .spinner span:nth-child(7) { transform: rotate(270deg) translateY(-14px); opacity: .25; }
+  .spinner span:nth-child(8) { transform: rotate(315deg) translateY(-14px); opacity: .15; }
+  @keyframes spin { to { transform: rotate(360deg); } }
   a.btn { display: none; padding: 12px 24px; border: 1px solid #007aff;
           border-radius: 8px; color: #007aff; text-decoration: none; }
   p { display: none; margin: 0; font-size: 14px; }
 </style>
 </head>
 <body>
+<div class="spinner" id="spinner" aria-hidden="true">
+  <span></span><span></span><span></span><span></span>
+  <span></span><span></span><span></span><span></span>
+</div>
 <p id="msg">自動で移動しない場合は、下のボタンを押してください。</p>
 <a class="btn" id="open" href="#">開く</a>
 <script>
@@ -30,14 +48,17 @@
     }
     var link = document.getElementById('open');
     var msg = document.getElementById('msg');
+    var spinner = document.getElementById('spinner');
     if (target) {
       link.href = target;
       location.href = target;
       setTimeout(function () {
+        spinner.style.display = 'none';
         msg.style.display = 'block';
         link.style.display = 'inline-block';
-      }, 1500);
+      }, 2500);
     } else {
+      spinner.style.display = 'none';
       msg.textContent = '移動先が指定されていません。';
       msg.style.display = 'block';
     }
