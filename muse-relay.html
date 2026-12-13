@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Museへ移動中…</title>
+<title></title>
 <style>
-  body { font-family: sans-serif; background: #faf7f0; color: #333;
+  body { font-family: sans-serif; background: #faf7f0; color: #666;
          display: flex; flex-direction: column; align-items: center;
          justify-content: center; min-height: 100vh; margin: 0; gap: 16px; }
-  a.btn { display: inline-block; padding: 12px 24px; border: 1px solid #007aff;
+  a.btn { display: none; padding: 12px 24px; border: 1px solid #007aff;
           border-radius: 8px; color: #007aff; text-decoration: none; }
-  p { margin: 0; font-size: 14px; }
+  p { display: none; margin: 0; font-size: 14px; }
 </style>
 </head>
 <body>
-<p id="msg">Museへ移動しています…</p>
+<p id="msg">自動で移動しない場合は、下のボタンを押してください。</p>
 <a class="btn" id="open" href="#">開く</a>
 <script>
   (function () {
@@ -29,12 +29,17 @@
       target = 'hatch://s/' + s;
     }
     var link = document.getElementById('open');
+    var msg = document.getElementById('msg');
     if (target) {
       link.href = target;
-      setTimeout(function () { location.href = target; }, 300);
+      location.href = target;
+      setTimeout(function () {
+        msg.style.display = 'block';
+        link.style.display = 'inline-block';
+      }, 1500);
     } else {
-      document.getElementById('msg').textContent = '移動先が指定されていません。';
-      link.style.display = 'none';
+      msg.textContent = '移動先が指定されていません。';
+      msg.style.display = 'block';
     }
   })();
 </script>
