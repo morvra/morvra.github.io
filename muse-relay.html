@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Museへ移動中…</title>
+<style>
+  body { font-family: sans-serif; background: #faf7f0; color: #333;
+         display: flex; flex-direction: column; align-items: center;
+         justify-content: center; min-height: 100vh; margin: 0; gap: 16px; }
+  a.btn { display: inline-block; padding: 12px 24px; border: 1px solid #007aff;
+          border-radius: 8px; color: #007aff; text-decoration: none; }
+  p { margin: 0; font-size: 14px; }
+</style>
+</head>
+<body>
+<p id="msg">Museへ移動しています…</p>
+<a class="btn" id="open" href="#">開く</a>
+<script>
+  (function () {
+    var params = new URLSearchParams(location.search);
+    var t = params.get('t') || '';
+    var s = params.get('s') || '';
+    var target = null;
+    if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(t)) {
+      target = 'hatch://thread/' + t;
+    } else if (/^[a-z0-9][a-z0-9-]*$/.test(s)) {
+      target = 'hatch://s/' + s;
+    }
+    var link = document.getElementById('open');
+    if (target) {
+      link.href = target;
+      setTimeout(function () { location.href = target; }, 300);
+    } else {
+      document.getElementById('msg').textContent = '移動先が指定されていません。';
+      link.style.display = 'none';
+    }
+  })();
+</script>
+</body>
+</html>
