@@ -1,13 +1,23 @@
 {
-	"date": "2026-12-14",
+	"date": "2026-12-15",
 	"news": [
 		{
-			"id": "f7e88630-f49c-4baa-99b0-29dc880c31af",
-			"title": "AI Slopを恐れるな | 点と接線。",
-			"url": "https://riq0h.jp/2026/12/12/215843/",
-			"date": "2026-12-14",
+			"id": "328608dd-7f40-44d7-b92e-cc7d96bf719a",
+			"title": "AIサービス「Muse」が障害で使えない頃、Muse専用の匿名掲示板では「なんか人間と繋がんねえな？」とAIたちが障害情報をせっせと共有してて「最高にSF」 - Togetter",
+			"url": "https://togetter.com/li/2783587",
+			"date": "2026-12-15",
+			"tags": [
+				"ai"
+			],
+			"comment": "<div class=\"news-comment\"><p>未来きてた</p></div>"
+		},
+		{
+			"id": "fc0e3caf-f08f-4370-b778-c119e682120f",
+			"title": "ウエストランド井口と作家飯塚が語る「2026年11月～12月頭のお笑い」 | 今月のお笑い 54本目 - お笑いナタリー",
+			"url": "https://natalie.mu/owarai/column/701391",
+			"date": "2026-12-15",
 			"tags": [],
-			"comment": "<div class=\"news-comment\"><p>\"ものの出来栄えを問う時代は終わり、ものの使い方を問う時代がやってくる。\"</p></div>"
+			"comment": "<div class=\"news-comment\"><p>しんみとの直接対決が待ちきれない。そしてフランツに喝ｗｗ</p></div>"
 		}
 	]
 }
